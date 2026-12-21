@@ -10,15 +10,15 @@
 			"Case": "Fractal North Chalk White TG Clear Tint FD-C-NOR1C-04",
 			"Cooling": "Thermalright Phantom Spirit 120 SE ARGB",
 			"Monitor_1": "AOC Q274GS 27 inch 2K 320Hz",
-			"Monitor_2": "BenQ RD280U 28 inch 4K 60Hz",
-			"Monitor_3": "Dell S2419HGF 24 inch FHD 144Hz"
+			"Monitor_2": "BenQ RD280U 28 inch 4K 60Hz"
 		},
 		"Spare": {
 			"GPU": "ZOTAC NVIDIA GeForce RTX 3060 12GB",
 			"Case": "KENOO ESPORT MCK 100 Black",
 			"Cooling": "JONSBO CR-1000 EVO Black RGB",
 			"Motherboard": "ASUS Prime B760M-K D4",
-			"RAM": "Corsair Vengeance RGB Pro 32GB (2×16GB) DDR4-3200 CL16 CMW32GX4M2Z3200C16"
+			"RAM": "Corsair Vengeance RGB Pro 32GB (2×16GB) DDR4-3200 CL16 CMW32GX4M2Z3200C16",
+			"Monitor": "Dell S2419HGF 24 inch FHD 144Hz"
 		},
 		"FUTURE_UPGRADE": {
 			"CPU": {
