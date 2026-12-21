@@ -5,7 +5,7 @@
 			"GPU": "NVIDIA MSI GeForce RTX 5070 Ti GAMING TRIO OC 16GB GDDR7 SDRAM",
 			"RAM": "Corsair Vengeance RGB Pro 32GB (2×16GB) DDR4-3200 CL16 CMW32GX4M2Z3200C16",
 			"Storage": "Samsung 970 EVO Plus NVMe SSD 1TB",
-			"Motherboard": "ASUS Prime B760M-K D4",
+			"Motherboard": "MSI MAG X870E TOMAHAWK WIFI",
 			"PowerSupply": "Corsair RM750x 80+ Gold",
 			"Case": "Fractal North Chalk White TG Clear Tint FD-C-NOR1C-04",
 			"Cooling": "JONSBO CR-1000 EVO Black RGB",
@@ -16,7 +16,8 @@
 		"Spare": {
 			"GPU": "ZOTAC NVIDIA GeForce RTX 3060 12GB",
 			"Case": "KENOO ESPORT MCK 100 Black",
-			"Cooling": "Thermalright Phantom Spirit 120 SE ARGB"
+			"Cooling": "Thermalright Phantom Spirit 120 SE ARGB",
+			"Motherboard": "ASUS Prime B760M-K D4"
 		},
 		"FUTURE_UPGRADE": {
 			"CPU": {
@@ -77,15 +78,6 @@
 					},
 					"6": {
 						"name": "Crucial Pro OC CP2K16G64C32U5B DDR5-6400 CL32-40-40-103"
-					}
-				}
-			},
-			"Motherboard": {
-				"priority": "C",
-				"status": "Pending",
-				"options": {
-					"1": {
-						"name": "MSI MAG B850 Tomahawk MAX WIFI"
 					}
 				}
 			}
