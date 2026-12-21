@@ -2,7 +2,7 @@
 	"PCs": {
 		"TUAN": {
 			"CPU": "12th Gen Intel(R) Core(TM) i5-12400F (2.50 GHz) Socket V (LGA1700)",
-			"GPU": "NVIDIA MSI GeForce RTX 5070 Ti GAMING TRIO OC 16GB GDDR7 SDRAM"
+			"GPU": "NVIDIA MSI GeForce RTX 5070 Ti GAMING TRIO OC 16GB GDDR7 SDRAM",
 			"RAM": "Corsair Vengeance RGB Pro 32GB (2×16GB) DDR4-3200 CL16 CMW32GX4M2Z3200C16",
 			"Storage": "Samsung 970 EVO Plus NVMe SSD 1TB",
 			"Motherboard": "ASUS Prime B760M-K D4",
@@ -18,7 +18,7 @@
 			"Case": "KENOO ESPORT MCK 100 Black",
 			"Cooling": "Thermalright Phantom Spirit 120 SE ARGB"
 		},
-		"FUTURE_UPGARDE": {
+		"FUTURE_UPGRADE": {
 			"CPU": {
 				"priority": "B",
 				"status": "Pending",
@@ -37,7 +37,7 @@
 						"name": "AMD Ryzen 5 7600X3D"
 					}
 				}
-			}
+			},
 			"PowerSupply": {
 				"priority": "D",
 				"status": "Pending",
@@ -61,7 +61,7 @@
 				"status": "Pending",
 				"options": {
 					"1": {
-						"name": "Corsair Vengeance CMK32GX5M2B6000Z30 DDR5-6000 CL30",
+						"name": "Corsair Vengeance CMK32GX5M2B6000Z30 DDR5-6000 CL30"
 					},
 					"2": {
 						"name": "Kingston Fury Beast EXPO KF560C30BBEK2-32 DDR5-6000 CL30"
@@ -74,7 +74,7 @@
 					},
 					"5": {
 						"name": "Crucial Pro CP2K16G60C36U5B DDR5-6000 CL36"
-					}
+					},
 					"6": {
 						"name": "Crucial Pro OC CP2K16G64C32U5B DDR5-6400 CL32-40-40-103"
 					}
@@ -85,7 +85,7 @@
 				"status": "Pending",
 				"options": {
 					"1": {
-						"name": "MSI MAG B850 Tomahawk MAX WIFI",
+						"name": "MSI MAG B850 Tomahawk MAX WIFI"
 					}
 				}
 			}
