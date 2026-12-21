@@ -40,6 +40,18 @@
 					}
 				}
 			},
+			"SSD": {
+				"priority": "B",
+				"status": "Pending",
+				"options": {
+					"1": {
+						"name": "Samsung 980 Pro 1TB NVMe SSD"
+					},
+					"2": {
+						"name": "WD Black SN850 1TB NVMe SSD"
+					}
+				}
+			},
 			"PowerSupply": {
 				"priority": "C",
 				"status": "Pending",
