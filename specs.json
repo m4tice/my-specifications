@@ -3,7 +3,7 @@
 		"TUAN": {
 			"CPU": "12th Gen Intel(R) Core(TM) i5-12400F (2.50 GHz) Socket V (LGA1700)",
 			"GPU": "NVIDIA MSI GeForce RTX 5070 Ti GAMING TRIO OC 16GB GDDR7 SDRAM",
-			"RAM": "Corsair Vengeance RGB Pro 32GB (2×16GB) DDR4-3200 CL16 CMW32GX4M2Z3200C16",
+			"RAM": "Corsair Vengeance RGB Pro 32GB (2×16GB) DDR5-6000 CL36 CMH16GX5M1E6000Z36",
 			"Storage": "Samsung 970 EVO Plus NVMe SSD 1TB",
 			"Motherboard": "MSI MAG X870E TOMAHAWK WIFI",
 			"PowerSupply": "Corsair RM750x 80+ Gold",
@@ -17,11 +17,12 @@
 			"GPU": "ZOTAC NVIDIA GeForce RTX 3060 12GB",
 			"Case": "KENOO ESPORT MCK 100 Black",
 			"Cooling": "Thermalright Phantom Spirit 120 SE ARGB",
-			"Motherboard": "ASUS Prime B760M-K D4"
+			"Motherboard": "ASUS Prime B760M-K D4",
+			"RAM": "Corsair Vengeance RGB Pro 32GB (2×16GB) DDR4-3200 CL16 CMW32GX4M2Z3200C16"
 		},
 		"FUTURE_UPGRADE": {
 			"CPU": {
-				"priority": "B",
+				"priority": "A",
 				"status": "Pending",
 				"options": {
 					"1": {
@@ -40,7 +41,7 @@
 				}
 			},
 			"PowerSupply": {
-				"priority": "D",
+				"priority": "C",
 				"status": "Pending",
 				"options": {
 					"1": {
@@ -54,30 +55,6 @@
 					},
 					"3": {
 						"name": "Corsair RM1200x Shift 1200W 80 Plus Gold CP-9020254-NA"
-					}
-				}
-			},
-			"RAM": {
-				"priority": "A",
-				"status": "Pending",
-				"options": {
-					"1": {
-						"name": "Corsair Vengeance CMK32GX5M2B6000Z30 DDR5-6000 CL30"
-					},
-					"2": {
-						"name": "Kingston Fury Beast EXPO KF560C30BBEK2-32 DDR5-6000 CL30"
-					},
-					"3": {
-						"name": "G.SKILL Flare X5 F5-6000J3038F16GX2-FX5 DDR5-6000 CL30"
-					},
-					"4": {
-						"name": "ADATA XPG Lancer Blade AX5U6000C3016G-DTLABBK DDR5-6000 CL30"
-					},
-					"5": {
-						"name": "Crucial Pro CP2K16G60C36U5B DDR5-6000 CL36"
-					},
-					"6": {
-						"name": "Crucial Pro OC CP2K16G64C32U5B DDR5-6400 CL32-40-40-103"
 					}
 				}
 			}
