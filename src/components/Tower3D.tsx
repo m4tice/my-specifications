@@ -1,6 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, Line, OrbitControls, RoundedBox } from '@react-three/drei';
+import { Environment, Html, Lightformer, Line, OrbitControls, RoundedBox, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import {
   AlertTriangle,
@@ -147,6 +147,29 @@ const SpinningFan: React.FC<SpinningFanProps> = ({
   );
 };
 
+interface MotherboardModelProps {
+  selected: boolean;
+}
+
+const MotherboardModel: React.FC<MotherboardModelProps> = ({ selected }) => {
+  const { scene } = useGLTF('./models/motherboard.glb');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+
+  return (
+    <group>
+      <primitive object={cloned} />
+      {selected && (
+        <mesh position={[0, 0, 0.01]}>
+          <boxGeometry args={[2.46, 3.07, 0.025]} />
+          <meshBasicMaterial color="#10b981" wireframe transparent opacity={0.45} />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+useGLTF.preload('./models/motherboard.glb');
+
 interface TowerSceneProps {
   selectedId: ComponentId;
   onSelect: (id: ComponentId) => void;
@@ -178,11 +201,16 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
   return (
     <group>
-      {/* Lighting */}
-      <ambientLight intensity={isDark ? 0.65 : 0.95} />
-      <directionalLight position={[6, 8, 6]} intensity={isDark ? 1.2 : 1.35} />
-      <directionalLight position={[-6, -2, -5]} intensity={0.55} color="#38bdf8" />
-      <pointLight position={[0, 1.5, 2]} intensity={0.5} color="#e0f2fe" />
+      {/* Studio PBR Lighting & Procedural Reflection Environment (100% offline) */}
+      <ambientLight intensity={isDark ? 0.55 : 0.85} />
+      <directionalLight position={[6, 8, 6]} intensity={isDark ? 1.35 : 1.45} />
+      <directionalLight position={[-6, -2, -5]} intensity={0.65} color="#38bdf8" />
+      <pointLight position={[0, 1.5, 2.5]} intensity={0.75} color="#e0f2fe" />
+      <Environment resolution={256}>
+        <Lightformer form="rect" intensity={2.2} position={[3, 4, 5]} scale={[6, 4, 1]} color="#ffffff" />
+        <Lightformer form="rect" intensity={1.4} position={[-5, 2, 3]} scale={[5, 5, 1]} color="#bae6fd" />
+        <Lightformer form="rect" intensity={1.0} position={[0, 6, -2]} scale={[8, 3, 1]} color="#f8fafc" />
+      </Environment>
 
       {/* Floor blueprint grid */}
       <gridHelper
@@ -276,7 +304,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         )}
       </group>
 
-      {/* MSI MAG X870E TOMAHAWK WIFI MOTHERBOARD (2.44 W x 3.05 H) */}
+      {/* MSI MAG X870E TOMAHAWK WIFI MOTHERBOARD (Blender GLB — 243.84 x 304.8 mm) */}
       <group
         position={[-0.38, 0.36, -0.66 + e * 0.15]}
         onClick={(ev) => {
@@ -284,42 +312,15 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           onSelect('motherboard');
         }}
       >
-        <RoundedBox args={[2.44, 3.05, 0.07]} radius={0.02}>
-          <meshStandardMaterial
-            color={selectedId === 'motherboard' ? '#134e4a' : '#111827'}
-            emissive={highlight('motherboard', '#0f172a')}
-            emissiveIntensity={emissiveIntensity('motherboard')}
-            roughness={0.55}
-            metalness={0.35}
-          />
-        </RoundedBox>
-        {/* VRM & Rear I/O Heatsink */}
-        <RoundedBox args={[0.42, 1.25, 0.26]} radius={0.03} position={[-0.96, 0.78, 0.14]}>
-          <meshStandardMaterial color="#1f2937" roughness={0.35} metalness={0.65} />
-        </RoundedBox>
-        {/* Top VRM Heatsink */}
-        <RoundedBox args={[1.05, 0.28, 0.22]} radius={0.03} position={[-0.2, 1.28, 0.12]}>
-          <meshStandardMaterial color="#1f2937" roughness={0.35} metalness={0.65} />
-        </RoundedBox>
-        {/* X870E Chipset Heatsink */}
-        <RoundedBox args={[0.72, 0.78, 0.14]} radius={0.03} position={[0.68, -0.78, 0.08]}>
-          <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.7} />
-        </RoundedBox>
-        {/* Highlighted ATX_PWR1 24-pin header */}
-        <mesh position={[1.14, 0.25, 0.08]}>
-          <boxGeometry args={[0.1, 0.62, 0.12]} />
-          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.35} />
-        </mesh>
-        {/* Highlighted CPU_PWR1/2 dual 8-pin headers */}
-        <mesh position={[-0.65, 1.44, 0.08]}>
-          <boxGeometry args={[0.46, 0.1, 0.12]} />
-          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.35} />
-        </mesh>
-        {/* Armored PCI_E1 Slot */}
-        <mesh position={[-0.18, -0.58, 0.07]}>
-          <boxGeometry args={[1.5, 0.1, 0.1]} />
-          <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.2} />
-        </mesh>
+        <Suspense
+          fallback={
+            <RoundedBox args={[2.44, 3.05, 0.07]} radius={0.02}>
+              <meshStandardMaterial color="#111827" roughness={0.55} metalness={0.35} />
+            </RoundedBox>
+          }
+        >
+          <MotherboardModel selected={selectedId === 'motherboard'} />
+        </Suspense>
 
         {showLabels && (
           <Html position={[-0.75, 1.65, 0.2]} center distanceFactor={9}>
@@ -328,15 +329,15 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         )}
       </group>
 
-      {/* AMD RYZEN 7 9850X3D (Socket AM5) */}
+      {/* AMD RYZEN 7 9850X3D (Socket AM5 — aligned to motherboard AM5 at local +0.06, +0.62) */}
       <group
-        position={[-0.55, 0.84, -0.56 + e * 0.45]}
+        position={[-0.32, 0.98, -0.59 + e * 0.45]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('cpu');
         }}
       >
-        <RoundedBox args={[0.42, 0.42, 0.06]} radius={0.015}>
+        <RoundedBox args={[0.40, 0.40, 0.05]} radius={0.015}>
           <meshStandardMaterial
             color={highlight('cpu', '#cbd5e1')}
             emissive="#f97316"
@@ -352,15 +353,15 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         )}
       </group>
 
-      {/* SAMSUNG 970 EVO PLUS 1TB NVME (in M2_1) */}
+      {/* SAMSUNG 970 EVO PLUS 1TB NVME (in M2_1 under Shield Frozr 01.) */}
       <group
-        position={[-0.45, 0.04, -0.56 + e * 0.55]}
+        position={[-0.66, 0.27, -0.52 + e * 0.55]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('ssd');
         }}
       >
-        <RoundedBox args={[0.84, 0.23, 0.05]} radius={0.01}>
+        <RoundedBox args={[0.84, 0.21, 0.04]} radius={0.01}>
           <meshStandardMaterial
             color={highlight('ssd', '#6b21a8')}
             emissive="#a855f7"
@@ -368,22 +369,22 @@ const TowerScene: React.FC<TowerSceneProps> = ({
             roughness={0.35}
           />
         </RoundedBox>
-        {showLabels && (
+        {showLabels && e > 0.1 && (
           <Html position={[0, 0.24, 0.1]} center distanceFactor={9}>
             <div className="badge standard">M2_1 • 970 EVO Plus</div>
           </Html>
         )}
       </group>
 
-      {/* APACER AS2280P4 256GB NVME (in M2_4) */}
+      {/* APACER AS2280P4 256GB NVME (in M2_4 under Shield Frozr 04.) */}
       <group
-        position={[-0.45, -0.82, -0.56 + e * 0.55]}
+        position={[-0.60, -0.74, -0.54 + e * 0.55]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('ssd2');
         }}
       >
-        <RoundedBox args={[0.84, 0.23, 0.05]} radius={0.01}>
+        <RoundedBox args={[0.84, 0.20, 0.04]} radius={0.01}>
           <meshStandardMaterial
             color={highlight('ssd2', '#581c87')}
             emissive="#a855f7"
@@ -400,7 +401,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
       {/* CORSAIR VENGEANCE RGB DDR5 (2x16GB in DIMMA2 + DIMMB2) */}
       <group
-        position={[0.25, 0.84, -0.44 + e * 0.65]}
+        position={[0.315, 0.92, -0.44 + e * 0.65]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('ram');
@@ -435,7 +436,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
       {/* THERMALRIGHT PHANTOM SPIRIT 120 SE ARGB (1.25 x 1.10 x 1.54) */}
       <group
-        position={[-0.55, 0.84, 0.16 + e * 1.05]}
+        position={[-0.32, 0.98, 0.16 + e * 1.05]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('cooler');
@@ -477,9 +478,9 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         )}
       </group>
 
-      {/* MSI GEFORCE RTX 5070 TI GAMING TRIO OC (3.38 L x 0.50 H x 1.40 W) */}
+      {/* MSI GEFORCE RTX 5070 TI GAMING TRIO OC (3.38 L x 0.50 H x 1.40 W — seated in PCI_E1) */}
       <group
-        position={[-0.12, -0.32 - e * 0.25, 0.08 + e * 0.95]}
+        position={[-0.12, -0.18 - e * 0.25, 0.08 + e * 0.95]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('gpu');
