@@ -1,0 +1,1078 @@
+import specsJson from '../../specs.json';
+
+export type WiringLayer = 'power' | 'cooling' | 'data' | 'front-panel';
+
+export type ComponentId =
+  | 'cpu'
+  | 'motherboard'
+  | 'ram'
+  | 'gpu'
+  | 'ssd'
+  | 'ssd2'
+  | 'cooler'
+  | 'psu'
+  | 'case'
+  | 'fans';
+
+export interface HardwareComponent {
+  id: ComponentId;
+  name: string;
+  shortName: string;
+  category: string;
+  specFromJson: string;
+  statusNote?: string;
+  dimensionsMm: string;
+  powerDraw: string;
+  accentColor: string;
+  keySpecs: { label: string; value: string }[];
+  connectors: string[];
+  safetyNotes: string[];
+  manualUrl: string;
+  manualLabel: string;
+}
+
+export interface MotherboardHeader {
+  id: string;
+  label: string;
+  x: number; // Position inside 2D motherboard SVG box (0..420)
+  y: number; // Position inside 2D motherboard SVG box (0..520)
+  w: number;
+  h: number;
+  layer: WiringLayer | 'warning';
+  pins: string;
+  rating: string;
+  connectsTo: string;
+  warning?: string;
+}
+
+export interface WiringConnection {
+  id: string;
+  label: string;
+  shortLabel: string;
+  layer: WiringLayer;
+  step: number;
+  from: { componentId: ComponentId; port: string };
+  to: { componentId: ComponentId; port: string; headerId?: string };
+  cableType: string;
+  voltage: string;
+  criticality: 'critical' | 'caution' | 'standard';
+  instructions: string;
+  doNotDo: string;
+  svgPoints: [number, number][];
+  points3d: [number, number, number][];
+}
+
+export interface AssemblyStep {
+  step: number;
+  title: string;
+  phase: 'Bench Prep' | 'Chassis Install' | 'Power & Wiring' | 'Final Check';
+  summary: string;
+  checklist: string[];
+  safetyTip: string;
+  relatedComponents: ComponentId[];
+  relatedWireIds: string[];
+}
+
+export interface ClearanceCheck {
+  label: string;
+  installedMm: number;
+  maxAllowedMm: number;
+  status: 'comfortable' | 'snug';
+  note: string;
+}
+
+const tuanSpecs = specsJson.PCs.TUAN;
+
+export const LAYER_META: Record<
+  WiringLayer,
+  { label: string; color: string; description: string }
+> = {
+  power: {
+    label: 'Power (PSU)',
+    color: '#ef4444',
+    description: 'RM750x SHIFT Type 5 modular power rails (ATX, EPS12V, 12V-2x6)',
+  },
+  cooling: {
+    label: 'Fans & 5V ARGB',
+    color: '#06b6d4',
+    description: '4-pin PWM fan control & 5V 3-pin Addressable RGB',
+  },
+  data: {
+    label: 'PCIe & M.2 Storage',
+    color: '#a855f7',
+    description: 'Direct-to-CPU PCIe 5.0 x16 graphics & M.2 NVMe slot',
+  },
+  'front-panel': {
+    label: 'Case Front I/O',
+    color: '#f59e0b',
+    description: 'Fractal North power switch, USB-C, USB 3.0 & HD Audio',
+  },
+};
+
+export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
+  cpu: {
+    id: 'cpu',
+    name: 'AMD Ryzen 7 9850X3D',
+    shortName: 'Ryzen 7 9850X3D',
+    category: 'Processor (AM5)',
+    specFromJson: tuanSpecs.CPU,
+    statusNote: 'Target upgrade CPU (replaces LGA1700 i5-12400F listed in specs.json)',
+    dimensionsMm: '40 × 40 mm (Socket AM5 LGA1718)',
+    powerDraw: '120 W TDP',
+    accentColor: '#f97316',
+    keySpecs: [
+      { label: 'Socket', value: 'AM5 (LGA1718 — pins are on the motherboard)' },
+      { label: 'Architecture', value: 'Granite Ridge (Zen 5) w/ 3D V-Cache' },
+      { label: 'PCIe', value: 'PCIe 5.0 (28 total / 24 usable lanes)' },
+      { label: 'Memory Support', value: 'Dual-Channel DDR5 (EXPO ready)' },
+    ],
+    connectors: ['Socket AM5 (zero insertion force — align gold triangle to top-left)'],
+    safetyNotes: [
+      'Never touch the gold pins inside the motherboard AM5 socket.',
+      'Align the gold triangle on the CPU corner with the triangle on the socket frame before lowering.',
+      'Keep the black plastic socket cover on until the CPU is seated—it pops off automatically when latching.',
+    ],
+    manualUrl: 'https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9850x3d.html',
+    manualLabel: 'AMD Ryzen 7 9850X3D Official Specs',
+  },
+  motherboard: {
+    id: 'motherboard',
+    name: 'MSI MAG X870E TOMAHAWK WIFI',
+    shortName: 'MAG X870E Tomahawk',
+    category: 'Motherboard (ATX)',
+    specFromJson: tuanSpecs.Motherboard,
+    dimensionsMm: '304.8 × 243.84 mm (Standard ATX)',
+    powerDraw: 'ATX 24-pin + Dual 8-pin EPS12V',
+    accentColor: '#10b981',
+    keySpecs: [
+      { label: 'Chipset / Socket', value: 'AMD X870E / AM5 (Ryzen 7000/8000/9000)' },
+      { label: 'Memory Slots', value: '4× DDR5 UDIMM (use DIMMA2 & DIMMB2 for 2 sticks)' },
+      { label: 'M.2 Slots', value: '4× M.2 (M2_1 direct CPU PCIe 5.0 x4; M2_2 shares with USB4)' },
+      { label: 'Fan Headers', value: 'CPU_FAN1 (2A), PUMP_SYS1 (3A), SYS_FAN1–6 (1A each)' },
+      { label: 'RGB Headers', value: '3× JARGB_V2 (5V 3-pin) + 1× JRGB1 (12V 4-pin)' },
+      { label: 'Diagnostics', value: 'EZ Debug LED + EZ Digi-Debug 2-digit code display' },
+    ],
+    connectors: [
+      'ATX_PWR1 (24-pin)',
+      'CPU_PWR1 & CPU_PWR2 (2× 8-pin)',
+      'PCIE_PWR1 (8-pin supplemental, bottom edge)',
+      'PCI_E1 (Armored PCIe 5.0 x16)',
+      'M2_1 (CPU PCIe 5.0 x4)',
+      'JUSBC1 (20Gbps Type-C w/ 27W PD), JUSB3~4 (USB 5Gbps), JFP1, JAUD1',
+    ],
+    safetyNotes: [
+      'Verify all 9 ATX standoffs in the Fractal North match the board holes—an extra standoff behind the PCB causes a short circuit.',
+      'Use M2_1 for the primary NVMe SSD so you do not trigger PCIe lane sharing with rear USB4 ports (which affects M2_2).',
+      'Never plug 5V 3-pin ARGB cables into JRGB1 (12V 4-pin).',
+    ],
+    manualUrl: 'https://download.msi.com/archive/mnu_exe/mb/MAGX870ETOMAHAWKWIFI_English.pdf',
+    manualLabel: 'MSI MAG X870E TOMAHAWK WIFI Manual (PDF)',
+  },
+  ram: {
+    id: 'ram',
+    name: 'Corsair Vengeance RGB 32GB (2×16GB) DDR5-6000 CL36',
+    shortName: '32GB DDR5-6000',
+    category: 'Memory (DDR5)',
+    specFromJson: tuanSpecs.RAM,
+    statusNote: 'Confirmed 2×16GB (32GB total) installed in DIMMA2 + DIMMB2',
+    dimensionsMm: '138 × 45 × 7 mm (per module)',
+    powerDraw: '1.35 V (EXPO / XMP)',
+    accentColor: '#38bdf8',
+    keySpecs: [
+      { label: 'Capacity', value: '32 GB (2 × 16 GB Dual-Channel)' },
+      { label: 'Speed / Timing', value: 'DDR5-6000 MT/s CL36 (AMD EXPO)' },
+      { label: 'Target Slots', value: 'DIMMA2 (Slot 2) & DIMMB2 (Slot 4)' },
+      { label: 'Height', value: '45 mm — front cooler fan sits slightly raised (~9 mm)' },
+    ],
+    connectors: ['288-pin DDR5 UDIMM (keyed off-center notch)'],
+    safetyNotes: [
+      'Always populate DIMMA2 & DIMMB2 (2nd and 4th slots from the CPU) first per MSI manual.',
+      'Confirm the off-center notch aligns before pressing firmly until the top latch clicks.',
+      'First AM5 boot performs DDR5 memory training (can take 30–90 seconds—do not panic or cut power).',
+    ],
+    manualUrl: 'https://www.corsair.com/ww/en/p/memory/cmh16gx5m1e6000z36/vengeance-rgb-16gb-1x16gb-ddr5-dram-6000mts-cl36-amd-expo-intel-xmp-memory-kit-cmh16gx5m1e6000z36',
+    manualLabel: 'Corsair Vengeance RGB DDR5 Specs',
+  },
+  gpu: {
+    id: 'gpu',
+    name: 'MSI GeForce RTX 5070 Ti 16G GAMING TRIO OC',
+    shortName: 'RTX 5070 Ti Trio',
+    category: 'Graphics Card',
+    specFromJson: tuanSpecs.GPU,
+    dimensionsMm: '338 × 140 × 50 mm (2.5-slot, 1.3 kg)',
+    powerDraw: '300 W TDP (16-pin 12V-2x6)',
+    accentColor: '#84cc16',
+    keySpecs: [
+      { label: 'Interface', value: 'PCIe 5.0 x16 (install in top armored PCI_E1)' },
+      { label: 'Power Input', value: '1× 16-pin 12V-2x6 (use native RM750x SHIFT cable)' },
+      { label: 'Recommended PSU', value: '750 W minimum (ATX 3.1 recommended)' },
+      { label: 'Length vs Case', value: '338 mm in 355 mm max bay (+17 mm clearance)' },
+    ],
+    connectors: ['PCI_E1 (PCIe 5.0 x16)', '1× 12V-2x6 (12+4-pin) from RM750x SHIFT'],
+    safetyNotes: [
+      'CRITICAL: Ensure the motherboard EZ PCIe Release button is in the LOCKED position BEFORE inserting the GPU into PCI_E1 (per MSI X870E manual).',
+      'CRITICAL: Push the 12V-2x6 connector all the way in until the latch clicks and ZERO gap is visible.',
+      'Keep at least 35 mm of straight cable before bending—sharp sideways bends near the plug cause overheating.',
+      'Install the MSI anti-sag support bracket included in the GPU box to relieve strain on PCI_E1.',
+    ],
+    manualUrl: 'https://us.msi.com/Graphics-Card/GeForce-RTX-5070-Ti-16G-GAMING-TRIO-OC/Specification',
+    manualLabel: 'MSI RTX 5070 Ti GAMING TRIO OC Specs',
+  },
+  ssd: {
+    id: 'ssd',
+    name: 'Samsung 970 EVO Plus 1TB NVMe SSD',
+    shortName: '970 EVO Plus 1TB (M2_1)',
+    category: 'Primary NVMe Storage',
+    specFromJson: tuanSpecs.Storage_M2_1,
+    dimensionsMm: '80.15 × 22.15 × 2.38 mm (M.2 2280)',
+    powerDraw: '~6 W peak (3.3 V via M.2)',
+    accentColor: '#c084fc',
+    keySpecs: [
+      { label: 'Form Factor', value: 'M.2 2280 (Key M)' },
+      { label: 'Interface', value: 'PCIe Gen 3.0 x4 NVMe 1.3' },
+      { label: 'Target Slot', value: 'M2_1 (top CPU-linked slot under EZ M.2 Shield Frozr)' },
+    ],
+    connectors: ['M2_1 (Key M — no PSU cables required)'],
+    safetyNotes: [
+      'Peel the blue protective plastic film off the motherboard M.2 heatsink thermal pad before reinstalling the heatsink!',
+      'Insert at a ~30° angle, press flat, and rotate MSI\'s tool-less EZ M.2 Clip II to lock.',
+    ],
+    manualUrl: 'https://download.msi.com/archive/mnu_exe/mb/MAGX870ETOMAHAWKWIFI_English.pdf',
+    manualLabel: 'MSI M2_1 Installation Guide',
+  },
+  ssd2: {
+    id: 'ssd2',
+    name: 'Apacer AS2280P4 256GB NVMe SSD',
+    shortName: 'Apacer AS2280P4 (M2_4)',
+    category: 'Secondary NVMe Storage',
+    specFromJson: tuanSpecs.Storage_M2_4,
+    dimensionsMm: '80.0 × 22.0 × 2.25 mm (M.2 2280)',
+    powerDraw: '~3.5 W peak (3.3 V via M.2)',
+    accentColor: '#a855f7',
+    keySpecs: [
+      { label: 'Form Factor', value: 'M.2 2280 (Key M)' },
+      { label: 'Interface', value: 'PCIe Gen 3.0 x4 NVMe' },
+      { label: 'Target Slot', value: 'M2_4 (X870E chipset PCIe 4.0 x4 — zero USB4 lane sharing)' },
+    ],
+    connectors: ['M2_4 (Key M — no PSU cables required)'],
+    safetyNotes: [
+      'Install in M2_4 (skipping M2_2) so your rear 40Gbps USB4 ports stay at full speed with zero lane sharing.',
+      'Peel the protective plastic film off the lower M.2 heatsink thermal pad before reattaching.',
+    ],
+    manualUrl: 'https://download.msi.com/archive/mnu_exe/mb/MAGX870ETOMAHAWKWIFI_English.pdf',
+    manualLabel: 'MSI M2_4 Installation Guide',
+  },
+  cooler: {
+    id: 'cooler',
+    name: 'Thermalright Phantom Spirit 120 SE ARGB',
+    shortName: 'Phantom Spirit 120 SE',
+    category: 'CPU Air Cooler',
+    specFromJson: tuanSpecs.Cooling,
+    dimensionsMm: '110 × 125 × 154 mm (Dual-tower, 7 heatpipes)',
+    powerDraw: '2× 12V 0.20A PWM + 5V ARGB',
+    accentColor: '#06b6d4',
+    keySpecs: [
+      { label: 'Height vs Case', value: '154 mm in 170 mm max clearance (+16 mm margin)' },
+      { label: 'Fans', value: '2× TL-C12B-S V2 (120 mm, 4-pin PWM + 3-pin 5V ARGB)' },
+      { label: 'Fan Wiring', value: 'Join both fans via included Y-splitter → CPU_FAN1' },
+      { label: 'ARGB Wiring', value: 'Daisy-chain 3-pin 5V connectors → JARGB_V2_1' },
+    ],
+    connectors: ['CPU_FAN1 (4-pin PWM via Y-splitter)', 'JARGB_V2_1 (5V 3-pin ARGB)'],
+    safetyNotes: [
+      'CRITICAL: Remove the clear plastic peel-off sticker from the copper coldplate before mounting!',
+      'CRITICAL: Plug ARGB only into JARGB_V2 (3-pin, 5V)—NEVER into JRGB1 (4-pin, 12V) or the LEDs will burn out.',
+      'Orient both fans pushing air toward the rear exhaust (logo facing front, strut grille facing rear).',
+      'Because Corsair Vengeance RGB RAM is 45 mm tall, clip the front cooler fan ~9 mm higher on the fin stack.',
+    ],
+    manualUrl: 'https://www.thermalright.com/product/phantom-spirit-120-se-argb/',
+    manualLabel: 'Thermalright Phantom Spirit 120 SE ARGB Specs',
+  },
+  psu: {
+    id: 'psu',
+    name: 'Corsair RM750x SHIFT 80+ Gold (CP-9020251-NA)',
+    shortName: 'RM750x SHIFT 750W',
+    category: 'Power Supply (ATX 3.0/3.1)',
+    specFromJson: tuanSpecs.PowerSupply,
+    dimensionsMm: '160 × 150 × 86 mm (Side-mounted Type 5 ports)',
+    powerDraw: '750 W Continuous (+12V 62.5 A)',
+    accentColor: '#ef4444',
+    keySpecs: [
+      { label: 'Cable Standard', value: 'Corsair Type 5 Gen 1 Micro-Fit (side-mounted!)' },
+      { label: 'Included GPU Cable', value: '1× Native 12V-2x6 (12+4-pin), 650 mm' },
+      { label: 'Included CPU Cables', value: '2× EPS/ATX 12V 8-pin (4+4), 650 mm' },
+      { label: 'Included ATX Cable', value: '1× 24-pin ATX, 610 mm' },
+      { label: 'Orientation', value: 'Fan facing DOWN (intakes through bottom dust filter)' },
+    ],
+    connectors: [
+      'Side-panel Type 5 ports: 24-pin ATX, 2× CPU 8-pin, 1× 12V-2x6 (12+4-pin)',
+    ],
+    safetyNotes: [
+      'NEVER mix modular cables from another PSU brand or Corsair Type 4—RMx SHIFT uses Type 5 Micro-Fit exclusively.',
+      'CPU (EPS) 8-pin and PCIe 8-pin cables are NOT interchangeable on the component end—check the molded label ("CPU" vs "PCIe").',
+      'Fractal North is 215 mm wide (Corsair min 210 mm): pre-plan gentle bends on the right side panel before closing it.',
+      'Remove or shift the rear HDD cage forward so the 160 mm PSU sits cleanly with breathing room.',
+    ],
+    manualUrl: 'https://www.corsair.com/ww/en/p/psu/cp-9020251-na/rm750x-shift-80-plus-gold-fully-modular-atx-power-supply-cp-9020251-na',
+    manualLabel: 'Corsair RM750x SHIFT Official Specs',
+  },
+  case: {
+    id: 'case',
+    name: 'Fractal Design North Chalk White TG Clear (FD-C-NOR1C-04)',
+    shortName: 'Fractal North TG',
+    category: 'Mid-Tower ATX Case',
+    specFromJson: tuanSpecs.Case,
+    dimensionsMm: '447 × 215 × 469 mm (L × W × H)',
+    powerDraw: 'Front I/O passive',
+    accentColor: '#e2e8f0',
+    keySpecs: [
+      { label: 'GPU Max Length', value: '355 mm with front fans (RTX 5070 Ti = 338 mm)' },
+      { label: 'CPU Cooler Max', value: '170 mm (Phantom Spirit = 154 mm)' },
+      { label: 'Front I/O', value: '1× USB-C (10/20G), 2× USB 3.0 Type-A, Audio/Mic, Power' },
+      { label: 'Included Fans', value: '2× Aspect 14 PWM (140 mm front intake; TG typically omits Mesh fan hub)' },
+    ],
+    connectors: [
+      'USB-C Type-E → JUSBC1',
+      'USB 3.0 19-pin → JUSB3',
+      'HD Audio → JAUD1',
+      'Power SW & Power LED → JFP1',
+    ],
+    safetyNotes: [
+      'Fractal North TG typically does not include the Mesh edition PWM fan hub (check your box just in case); wiring the 2 front fans directly to SYS_FAN1 & SYS_FAN2 always works cleanly.',
+      'USB 3.0 19-pin header (JUSB3) has delicate pins—align the plastic notch carefully and insert straight.',
+    ],
+    manualUrl: 'https://www.adorama.com/col/productManuals/FDCNOR1C04.pdf',
+    manualLabel: 'Fractal Design North User Guide (PDF)',
+  },
+  fans: {
+    id: 'fans',
+    name: '2× Fractal Aspect 14 PWM (Pre-installed Front Intake)',
+    shortName: '2× Aspect 14 PWM',
+    category: 'Case Intake Fans',
+    specFromJson: 'Included with Fractal Design North Chalk White TG',
+    dimensionsMm: '140 × 140 × 25 mm (×2)',
+    powerDraw: '~0.20 A each (12V PWM)',
+    accentColor: '#14b8a6',
+    keySpecs: [
+      { label: 'Mounting', value: 'Pre-installed on front bracket behind oak slats' },
+      { label: 'Connector', value: '4-pin PWM with built-in daisy-chain male/female plug' },
+      { label: 'Motherboard Target', value: 'SYS_FAN1 & SYS_FAN2 (or daisy-chained to SYS_FAN1)' },
+    ],
+    connectors: ['4-pin PWM → SYS_FAN1 / SYS_FAN2'],
+    safetyNotes: [
+      'MSI SYS_FAN1~6 headers are rated 1 A / 12 W each—safe for either individual headers or daisy-chaining both Aspect 14 fans (~0.4 A total).',
+      'Keep fan cables routed behind the front grommet so they cannot touch the RTX 5070 Ti fans.',
+    ],
+    manualUrl: 'https://www.adorama.com/col/productManuals/FDCNOR1C04.pdf',
+    manualLabel: 'Fractal North Fan Routing',
+  },
+};
+
+export const MOBO_HEADERS: MotherboardHeader[] = [
+  {
+    id: 'CPU_PWR1',
+    label: 'CPU_PWR1',
+    x: 52,
+    y: 14,
+    w: 58,
+    h: 22,
+    layer: 'power',
+    pins: '8-pin EPS12V (12V)',
+    rating: 'Primary CPU power',
+    connectsTo: 'RM750x SHIFT → EPS 8-pin Cable #1',
+    warning: 'Use cable labeled "CPU" (4+4 pin). Never force a PCIe 6+2 cable here.',
+  },
+  {
+    id: 'CPU_PWR2',
+    label: 'CPU_PWR2',
+    x: 118,
+    y: 14,
+    w: 58,
+    h: 22,
+    layer: 'power',
+    pins: '8-pin EPS12V (12V)',
+    rating: 'Secondary CPU power',
+    connectsTo: 'RM750x SHIFT → EPS 8-pin Cable #2',
+    warning: 'Your RM750x SHIFT includes 2 EPS cables—connect both for rock-solid VRM delivery.',
+  },
+  {
+    id: 'CPU_FAN1',
+    label: 'CPU_FAN1',
+    x: 248,
+    y: 14,
+    w: 62,
+    h: 22,
+    layer: 'cooling',
+    pins: '4-pin PWM',
+    rating: '2A / 24W Auto',
+    connectsTo: 'Phantom Spirit 120 SE dual fans (via Y-splitter)',
+  },
+  {
+    id: 'JARGB_V2_1',
+    label: 'JARGB_V2_1',
+    x: 320,
+    y: 14,
+    w: 76,
+    h: 22,
+    layer: 'cooling',
+    pins: '3-pin (5V-D-_-G)',
+    rating: '5V Addressable RGB',
+    connectsTo: 'Phantom Spirit 120 SE ARGB daisy-chain',
+    warning: '5V ONLY! Match the missing-pin gap on the 3-pin plug.',
+  },
+  {
+    id: 'ATX_PWR1',
+    label: 'ATX_PWR1',
+    x: 382,
+    y: 126,
+    w: 28,
+    h: 112,
+    layer: 'power',
+    pins: '24-pin ATX',
+    rating: 'Mainboard Power',
+    connectsTo: 'RM750x SHIFT → 24-pin ATX Cable (610mm)',
+    warning: 'Support behind the PCB while pushing firmly until the side clip latches.',
+  },
+  {
+    id: 'JUSBC1',
+    label: 'JUSBC1',
+    x: 382,
+    y: 252,
+    w: 28,
+    h: 36,
+    layer: 'front-panel',
+    pins: '20-pin Key-A Type-E',
+    rating: 'USB 20Gbps (27W PD)',
+    connectsTo: 'Fractal North front USB-C cable',
+  },
+  {
+    id: 'JUSB3',
+    label: 'JUSB3',
+    x: 382,
+    y: 300,
+    w: 28,
+    h: 58,
+    layer: 'front-panel',
+    pins: '19-pin USB 5Gbps',
+    rating: 'Front USB 3.0 ×2',
+    connectsTo: 'Fractal North front USB 3.0 cable',
+    warning: 'Delicate pins—align key notch and push straight in without wiggling.',
+  },
+  {
+    id: 'SYS_FAN1',
+    label: 'SYS_FAN1',
+    x: 382,
+    y: 374,
+    w: 28,
+    h: 34,
+    layer: 'cooling',
+    pins: '4-pin PWM',
+    rating: '1A / 12W Auto',
+    connectsTo: 'Fractal North Aspect 14 Front Fan #1 (Upper)',
+  },
+  {
+    id: 'SYS_FAN2',
+    label: 'SYS_FAN2',
+    x: 382,
+    y: 416,
+    w: 28,
+    h: 34,
+    layer: 'cooling',
+    pins: '4-pin PWM',
+    rating: '1A / 12W Auto',
+    connectsTo: 'Fractal North Aspect 14 Front Fan #2 (Lower)',
+  },
+  {
+    id: 'JAUD1',
+    label: 'JAUD1',
+    x: 24,
+    y: 484,
+    w: 56,
+    h: 22,
+    layer: 'front-panel',
+    pins: '9-pin HD Audio',
+    rating: 'Front Mic / Headphone',
+    connectsTo: 'Fractal North HD AUDIO cable',
+  },
+  {
+    id: 'JRGB1',
+    label: 'JRGB1 (12V!)',
+    x: 92,
+    y: 484,
+    w: 76,
+    h: 22,
+    layer: 'warning',
+    pins: '4-pin 12V RGB',
+    rating: '12V — DO NOT USE',
+    connectsTo: 'LEAVE EMPTY for this build',
+    warning: 'DANGER: 12V header! Plugging 5V ARGB fans here will fry the LEDs.',
+  },
+  {
+    id: 'PCIE_PWR1',
+    label: 'PCIE_PWR1',
+    x: 184,
+    y: 484,
+    w: 74,
+    h: 22,
+    layer: 'power',
+    pins: '8-pin PCIe 12V',
+    rating: 'Optional (+252W PCIe)',
+    connectsTo: 'Optional: RM750x SHIFT PCIe 6+2 cable',
+    warning: 'Optional for a single GPU (MSI recommends for multi-GPU or peak PCIe/fan/RGB loads). Use a PCIe 6+2 cable—NOT a CPU EPS 4+4 cable.',
+  },
+  {
+    id: 'JFP1',
+    label: 'JFP1',
+    x: 318,
+    y: 484,
+    w: 78,
+    h: 22,
+    layer: 'front-panel',
+    pins: '9-pin Front Panel',
+    rating: 'Power SW / Power LED',
+    connectsTo: 'Fractal North Power SW (pins 6&8) + Power LED (pins 2&4)',
+  },
+];
+
+export const WIRING_CONNECTIONS: WiringConnection[] = [
+  {
+    id: 'wire-atx24',
+    label: '24-Pin Main ATX Power',
+    shortLabel: '24-Pin ATX',
+    layer: 'power',
+    step: 5,
+    from: { componentId: 'psu', port: 'Type 5 24-Pin ATX (Side)' },
+    to: { componentId: 'motherboard', port: 'ATX_PWR1 (24-Pin)', headerId: 'ATX_PWR1' },
+    cableType: 'Corsair Type 5 24-Pin ATX (610 mm)',
+    voltage: '+12V / +5V / +3.3V',
+    criticality: 'critical',
+    instructions:
+      'Route from the RM750x SHIFT right-side panel up through the main rubber grommet right next to ATX_PWR1. Support behind the board and press until the clip clicks.',
+    doNotDo: 'Do not leave the 24-pin plug half-seated or use any non-Type 5 cable.',
+    svgPoints: [
+      [818, 530],
+      [785, 530],
+      [785, 290],
+      [720, 290],
+    ],
+    points3d: [
+      [-1.05, -1.55, -0.78],
+      [-0.2, -1.55, -0.92],
+      [0.62, -0.4, -0.92],
+      [0.62, 0.35, -0.62],
+    ],
+  },
+  {
+    id: 'wire-eps1',
+    label: 'Dual 8-Pin CPU Power (EPS12V)',
+    shortLabel: '2× 8-Pin CPU',
+    layer: 'power',
+    step: 5,
+    from: { componentId: 'psu', port: 'Type 5 CPU/PCIe Ports ×2 (Side)' },
+    to: { componentId: 'motherboard', port: 'CPU_PWR1 & CPU_PWR2', headerId: 'CPU_PWR1' },
+    cableType: '2× Corsair Type 5 EPS 4+4 Pin (650 mm)',
+    voltage: '+12V DC',
+    criticality: 'critical',
+    instructions:
+      'Route both EPS cables behind the motherboard tray up to the top-left cutout of the Fractal North. Connect before mounting the top radiator/cooler if possible—tight space!',
+    doNotDo: 'NEVER force a PCIe 6+2 GPU cable into CPU_PWR1/2; pin polarity is reversed.',
+    svgPoints: [
+      [818, 502],
+      [760, 502],
+      [760, 74],
+      [428, 74],
+      [428, 122],
+    ],
+    points3d: [
+      [-1.05, -1.45, -0.78],
+      [-1.15, -0.2, -0.94],
+      [-1.15, 1.62, -0.94],
+      [-0.95, 1.56, -0.62],
+    ],
+  },
+  {
+    id: 'wire-gpu-12v2x6',
+    label: 'Native 12V-2x6 GPU Power (16-Pin)',
+    shortLabel: '12V-2x6 (16-Pin)',
+    layer: 'power',
+    step: 8,
+    from: { componentId: 'psu', port: 'Type 5 12V-2x6 Native (Side)' },
+    to: { componentId: 'gpu', port: '16-Pin 12V-2x6 (RTX 5070 Ti)' },
+    cableType: 'Corsair Type 5 Native 12V-2x6 (12+4-pin, 650 mm)',
+    voltage: '+12V DC (up to 450W/600W)',
+    criticality: 'critical',
+    instructions:
+      'Route cleanly through the PSU shroud cutout up to the RTX 5070 Ti. Push straight in until the retention clip clicks and zero gap remains. Keep 35 mm straight before bending.',
+    doNotDo: 'Do NOT use the bulky 3×8-pin adapter when your RM750x SHIFT already has a native 12V-2x6 cable. Never leave it partially seated.',
+    svgPoints: [
+      [818, 560],
+      [660, 560],
+      [660, 442],
+      [590, 442],
+    ],
+    points3d: [
+      [-1.05, -1.62, -0.78],
+      [0.25, -1.2, -0.7],
+      [0.45, -0.58, 0.36],
+      [0.25, -0.22, 0.42],
+    ],
+  },
+  {
+    id: 'wire-pcie-pwr1',
+    label: 'Optional: Supplemental PCIe Power → PCIE_PWR1',
+    shortLabel: 'PCIE_PWR1 (Opt)',
+    layer: 'power',
+    step: 5,
+    from: { componentId: 'psu', port: 'Type 5 CPU/PCIe Port (Side, Optional)' },
+    to: { componentId: 'motherboard', port: 'PCIE_PWR1 (Bottom Edge 8-Pin)', headerId: 'PCIE_PWR1' },
+    cableType: 'Corsair Type 5 PCIe 6+2 Pin (Optional)',
+    voltage: '+12V DC (up to 252W headroom)',
+    criticality: 'standard',
+    instructions:
+      'Optional for a single RTX 5070 Ti build. Per MSI FAQ-10875, connecting a standard PCIe 6+2 cable here adds supplemental 12V headroom for heavy PCIe, fan, and RGB loads.',
+    doNotDo: 'NEVER plug a CPU EPS (4+4) cable into PCIE_PWR1—it takes a PCIe (6+2) cable only.',
+    svgPoints: [
+      [818, 592],
+      [784, 592],
+      [784, 672],
+      [541, 672],
+      [541, 616],
+    ],
+    points3d: [
+      [-1.05, -1.72, -0.78],
+      [-0.4, -1.45, -0.88],
+      [-0.1, -1.18, -0.88],
+      [-0.1, -1.12, -0.62],
+    ],
+  },
+  {
+    id: 'wire-pcie-gpu',
+    label: 'GPU to PCI_E1 (PCIe 5.0 x16)',
+    shortLabel: 'PCI_E1 x16',
+    layer: 'data',
+    step: 8,
+    from: { componentId: 'gpu', port: 'PCIe 5.0 x16 Edge Connector' },
+    to: { componentId: 'motherboard', port: 'PCI_E1 (Armored Top Slot)' },
+    cableType: 'Direct Motherboard Slot (Steel Armor)',
+    voltage: '75W slot + PCIe 5.0 Data',
+    criticality: 'standard',
+    instructions:
+      'First verify the MSI EZ PCIe Release button is in the LOCKED position (press to lock if unlocked). Remove PCIe slot covers 2 & 3 on the Fractal North rear, align the RTX 5070 Ti into top armored PCI_E1, and press evenly until seated.',
+    doNotDo: 'Do not insert the GPU while EZ PCIe Release is unlocked, and do not use a lower chipset PCIe slot.',
+    svgPoints: [
+      [252, 412],
+      [350, 412],
+    ],
+    points3d: [
+      [-0.2, -0.32, 0.1],
+      [-0.2, -0.32, -0.6],
+    ],
+  },
+  {
+    id: 'wire-m2-ssd',
+    label: '970 EVO Plus 1TB → M2_1 Slot',
+    shortLabel: 'M2_1 NVMe',
+    layer: 'data',
+    step: 2,
+    from: { componentId: 'ssd', port: 'M.2 Key-M Edge (Primary)' },
+    to: { componentId: 'motherboard', port: 'M2_1 (Direct CPU PCIe 5.0 x4)' },
+    cableType: 'Direct M.2 2280 Slot (No Cable)',
+    voltage: '3.3V via M.2',
+    criticality: 'caution',
+    instructions:
+      'Release the tool-less EZ M.2 Shield Frozr heatsink on M2_1, peel the blue film off its thermal pad, insert the 970 EVO Plus at 30°, lock the EZ M.2 Clip II, and snap the heatsink back.',
+    doNotDo: 'Do not forget to peel the thermal pad film, and avoid M2_2 (which shares lanes with rear USB4).',
+    svgPoints: [
+      [252, 316],
+      [406, 316],
+      [406, 378],
+    ],
+    points3d: [
+      [-0.45, 0.04, -0.52],
+      [-0.45, 0.04, -0.62],
+    ],
+  },
+  {
+    id: 'wire-m2-ssd2',
+    label: 'Apacer AS2280P4 256GB → M2_4 Slot',
+    shortLabel: 'M2_4 NVMe',
+    layer: 'data',
+    step: 2,
+    from: { componentId: 'ssd2', port: 'M.2 Key-M Edge (Secondary)' },
+    to: { componentId: 'motherboard', port: 'M2_4 (Chipset PCIe 4.0 x4)' },
+    cableType: 'Direct M.2 2280 Slot (No Cable)',
+    voltage: '3.3V via M.2',
+    criticality: 'caution',
+    instructions:
+      'Remove the lower M.2 Shield Frozr cover, peel the film off the M2_4 thermal pad, insert the Apacer AS2280P4 at 30° into M2_4, lock the clip, and reattach the heatsink.',
+    doNotDo: 'Skip M2_2 so rear USB4 stays at full speed; peel the thermal pad film before reinstalling the heatsink.',
+    svgPoints: [
+      [252, 356],
+      [296, 356],
+      [296, 536],
+      [366, 536],
+    ],
+    points3d: [
+      [-0.45, -0.82, -0.52],
+      [-0.45, -0.82, -0.62],
+    ],
+  },
+  {
+    id: 'wire-cpu-fan',
+    label: 'Phantom Spirit Dual Fans → CPU_FAN1',
+    shortLabel: 'CPU_FAN1 (PWM)',
+    layer: 'cooling',
+    step: 3,
+    from: { componentId: 'cooler', port: '2× TL-C12B-S V2 PWM (via Y-Splitter)' },
+    to: { componentId: 'motherboard', port: 'CPU_FAN1 (4-Pin PWM)', headerId: 'CPU_FAN1' },
+    cableType: 'Included Thermalright 4-Pin PWM Y-Splitter',
+    voltage: '12V PWM (~0.40A total / 2A header max)',
+    criticality: 'standard',
+    instructions:
+      'Plug both Phantom Spirit 120mm fan PWM leads into the included Y-splitter, then plug the single end into CPU_FAN1 at the top edge of the board.',
+    doNotDo: 'Do not leave CPU_FAN1 empty or BIOS may halt with a CPU Fan Error warning.',
+    svgPoints: [
+      [252, 166],
+      [589, 166],
+      [589, 122],
+    ],
+    points3d: [
+      [-0.3, 0.92, 0.15],
+      [-0.1, 1.48, -0.35],
+      [0.12, 1.56, -0.62],
+    ],
+  },
+  {
+    id: 'wire-cpu-argb',
+    label: 'Phantom Spirit ARGB → JARGB_V2_1 (5V)',
+    shortLabel: 'JARGB_V2_1 (5V)',
+    layer: 'cooling',
+    step: 7,
+    from: { componentId: 'cooler', port: '2× 5V 3-Pin ARGB (Daisy-Chained)' },
+    to: { componentId: 'motherboard', port: 'JARGB_V2_1 (5V 3-Pin)', headerId: 'JARGB_V2_1' },
+    cableType: '3-Pin 5V Addressable RGB (5V - Data - Blank - GND)',
+    voltage: '5V DC ONLY',
+    criticality: 'critical',
+    instructions:
+      'Daisy-chain the two cooler fan 3-pin ARGB plugs together, then connect the open female 3-pin plug to JARGB_V2_1 at the top-right edge.',
+    doNotDo: 'NEVER plug into JRGB1 (4-pin 12V) at the bottom-left—12V will permanently fry 5V ARGB LEDs!',
+    svgPoints: [
+      [252, 200],
+      [668, 200],
+      [668, 122],
+    ],
+    points3d: [
+      [-0.15, 0.85, 0.2],
+      [0.35, 1.48, -0.35],
+      [0.48, 1.56, -0.62],
+    ],
+  },
+  {
+    id: 'wire-front-fans',
+    label: 'Fractal North 2× Aspect 14 → SYS_FAN1 & 2',
+    shortLabel: 'SYS_FAN1 & 2',
+    layer: 'cooling',
+    step: 7,
+    from: { componentId: 'fans', port: '2× Aspect 14 PWM Front Intake' },
+    to: { componentId: 'motherboard', port: 'SYS_FAN1 & SYS_FAN2 (4-Pin)', headerId: 'SYS_FAN1' },
+    cableType: '4-Pin PWM (individual or daisy-chained)',
+    voltage: '12V PWM (~0.20A each / 1A header max)',
+    criticality: 'standard',
+    instructions:
+      'Route the two pre-installed Aspect 14 PWM cables behind the tray and plug into SYS_FAN1 and SYS_FAN2 along the right edge (TG typically omits the Mesh edition fan hub; if your box includes one, you may use it instead).',
+    doNotDo: 'Keep slack tucked behind the tray so cables cannot droop into GPU fans.',
+    svgPoints: [
+      [840, 340],
+      [754, 340],
+      [754, 498],
+      [720, 498],
+    ],
+    points3d: [
+      [1.72, 0.35, 0.0],
+      [1.35, 0.1, -0.86],
+      [0.72, -0.68, -0.86],
+      [0.62, -0.68, -0.62],
+    ],
+  },
+  {
+    id: 'wire-usbc',
+    label: 'Front USB-C → JUSBC1 (20Gbps)',
+    shortLabel: 'Front USB-C',
+    layer: 'front-panel',
+    step: 6,
+    from: { componentId: 'case', port: 'Front I/O USB-C Key-A Cable' },
+    to: { componentId: 'motherboard', port: 'JUSBC1 (Type-E Header)', headerId: 'JUSBC1' },
+    cableType: 'Internal USB 3.2 Key-A (Type-E)',
+    voltage: '5V / up to 27W PD',
+    criticality: 'standard',
+    instructions:
+      'Route the Fractal North front USB-C cable through the middle rubber grommet and press straight into JUSBC1 below ATX_PWR1.',
+    doNotDo: 'Do not bend the rigid Type-E plug sideways against the PCB.',
+    svgPoints: [
+      [840, 146],
+      [740, 146],
+      [740, 378],
+      [720, 378],
+    ],
+    points3d: [
+      [1.55, 1.85, 0.05],
+      [1.2, 0.9, -0.88],
+      [0.74, -0.1, -0.88],
+      [0.62, -0.1, -0.62],
+    ],
+  },
+  {
+    id: 'wire-usb3',
+    label: 'Front USB 3.0 → JUSB3 (19-Pin)',
+    shortLabel: 'Front USB 3.0',
+    layer: 'front-panel',
+    step: 6,
+    from: { componentId: 'case', port: 'Front I/O USB 3.0 19-Pin Cable' },
+    to: { componentId: 'motherboard', port: 'JUSB3 (USB 5Gbps)', headerId: 'JUSB3' },
+    cableType: '19-Pin Internal USB 3.0 (Keyed)',
+    voltage: '5V Data/Power',
+    criticality: 'caution',
+    instructions:
+      'Align the raised bump on the Fractal North USB 3.0 plug with the cutout on JUSB3 and push straight in gently.',
+    doNotDo: 'Never wiggle or force at an angle—19-pin USB 3.0 pins bend very easily.',
+    svgPoints: [
+      [840, 178],
+      [748, 178],
+      [748, 437],
+      [720, 437],
+    ],
+    points3d: [
+      [1.55, 1.85, -0.1],
+      [1.25, 0.5, -0.9],
+      [0.74, -0.35, -0.9],
+      [0.62, -0.35, -0.62],
+    ],
+  },
+  {
+    id: 'wire-jfp1',
+    label: 'Power Button & LED → JFP1',
+    shortLabel: 'JFP1 Power SW',
+    layer: 'front-panel',
+    step: 6,
+    from: { componentId: 'case', port: 'POWER SW & POWER LED Leads' },
+    to: { componentId: 'motherboard', port: 'JFP1 (Bottom-Right)', headerId: 'JFP1' },
+    cableType: 'Front Panel Pin Header (Pins 2/4 = LED, Pins 6/8 = Power SW)',
+    voltage: '3.3V Logic Signal',
+    criticality: 'caution',
+    instructions:
+      'On MSI JFP1 (missing pin at bottom-right #10): Top row left-to-right is PLED+ (2), PLED- (4), PWRSW (6 & 8). Power SW polarity does not matter; match + / - on Power LED.',
+    doNotDo: 'Do not confuse JFP1 with JUSB1/2 headers nearby—read the silkscreen label "JFP1".',
+    svgPoints: [
+      [840, 210],
+      [772, 210],
+      [772, 658],
+      [667, 658],
+      [667, 616],
+    ],
+    points3d: [
+      [1.55, 1.85, -0.25],
+      [1.1, -0.8, -0.92],
+      [0.45, -1.12, -0.88],
+      [0.45, -1.12, -0.62],
+    ],
+  },
+  {
+    id: 'wire-jaud1',
+    label: 'Front Audio & Mic → JAUD1',
+    shortLabel: 'JAUD1 Audio',
+    layer: 'front-panel',
+    step: 6,
+    from: { componentId: 'case', port: 'HD AUDIO Cable' },
+    to: { componentId: 'motherboard', port: 'JAUD1 (Bottom-Left)', headerId: 'JAUD1' },
+    cableType: '9-Pin Keyed HD Audio (Pin 8 blocked)',
+    voltage: 'Analog Audio',
+    criticality: 'standard',
+    instructions:
+      'Route along the bottom PSU shroud cutout to the bottom-left corner of the board and plug into JAUD1 (keyed by missing pin #8).',
+    doNotDo: 'Do not plug into JRGB1 right next to it.',
+    svgPoints: [
+      [840, 242],
+      [796, 242],
+      [796, 686],
+      [362, 686],
+      [362, 616],
+    ],
+    points3d: [
+      [1.55, 1.85, -0.35],
+      [0.8, -1.25, -0.92],
+      [-0.85, -1.18, -0.88],
+      [-0.85, -1.12, -0.62],
+    ],
+  },
+];
+
+export const ASSEMBLY_STEPS: AssemblyStep[] = [
+  {
+    step: 1,
+    title: 'Prep Workspace & Verify Case Standoffs',
+    phase: 'Bench Prep',
+    summary:
+      'Place the MSI MAG X870E TOMAHAWK WIFI on its cardboard box (never on the outside of the anti-static bag). Open both side panels of the Fractal North and verify all 9 ATX standoffs match the board.',
+    checklist: [
+      'Touch bare unpainted metal on the case to discharge static (ESD).',
+      'Remove the rear HDD tray inside the Fractal North PSU basement to give the 160 mm RM750x SHIFT clean clearance.',
+      'Confirm all 9 ATX standoffs are installed in the Fractal North (no stray standoffs underneath).',
+    ],
+    safetyTip: 'A single misplaced standoff behind the motherboard PCB can short-circuit the board on first power-on.',
+    relatedComponents: ['case', 'motherboard'],
+    relatedWireIds: [],
+  },
+  {
+    step: 2,
+    title: 'Install Ryzen 7 9850X3D, DDR5 RAM & Both NVMe SSDs',
+    phase: 'Bench Prep',
+    summary:
+      'Install CPU, RAM, and both M.2 NVMe SSDs while the motherboard is flat on its box—far easier than doing it inside the tower.',
+    checklist: [
+      'Lift the AM5 lever, align the Ryzen 7 9850X3D gold triangle to top-left, drop gently with zero force, and latch down (plastic cover pops off).',
+      'Insert the 2×16GB DDR5 sticks into DIMMA2 (slot 2) and DIMMB2 (slot 4) until the latch clicks.',
+      'Remove M2_1 EZ Shield Frozr, peel the blue film off its thermal pad, install Samsung 970 EVO Plus 1TB in M2_1, lock EZ Clip II, and reattach heatsink.',
+      'Remove the lower M.2 cover, peel the film off the M2_4 pad, install Apacer AS2280P4 256GB in M2_4 (skipping M2_2 to preserve USB4 lanes), and reattach cover.',
+    ],
+    safetyTip: 'Never touch AM5 socket pins and never forget to peel the thermal pad plastic film on both M2_1 and M2_4.',
+    relatedComponents: ['cpu', 'ram', 'ssd', 'ssd2', 'motherboard'],
+    relatedWireIds: ['wire-m2-ssd', 'wire-m2-ssd2'],
+  },
+  {
+    step: 3,
+    title: 'Mount Thermalright Phantom Spirit 120 SE ARGB',
+    phase: 'Bench Prep',
+    summary:
+      'Install the AM5 mounting brackets, apply thermal paste, screw down the heatsink tower evenly, and attach both fans blowing toward the rear I/O.',
+    checklist: [
+      'PEEL THE CLEAR PLASTIC STICKER off the cooler copper base!',
+      'Apply a pea-sized dot (or thin X) of thermal paste on the 9850X3D heatspreader.',
+      'Alternate tightening the two spring screws a few turns at a time until snug.',
+      'Connect both cooler fans to the PWM Y-splitter → CPU_FAN1; clip front fan slightly higher (~9 mm) to clear 45 mm RGB RAM.',
+    ],
+    safetyTip: 'Leaving the plastic coldplate sticker on causes instant 95°C+ thermal throttling.',
+    relatedComponents: ['cooler', 'cpu', 'ram'],
+    relatedWireIds: ['wire-cpu-fan'],
+  },
+  {
+    step: 4,
+    title: 'Install Motherboard into Fractal North',
+    phase: 'Chassis Install',
+    summary:
+      'The X870E Tomahawk has a pre-installed rear I/O shield. Lower the board carefully onto the 9 standoffs and secure with ATX screws.',
+    checklist: [
+      'Pre-route the two EPS 8-pin CPU cables through the top-left case cutout BEFORE screwing down the board (saves scraped knuckles!).',
+      'Align the integrated rear I/O plate with the rear cutout and lower onto the center alignment standoff.',
+      'Tighten all 9 motherboard screws snugly—do not over-torque.',
+    ],
+    safetyTip: 'Make sure no front-panel or fan cables are pinched underneath the motherboard.',
+    relatedComponents: ['motherboard', 'case'],
+    relatedWireIds: [],
+  },
+  {
+    step: 5,
+    title: 'Mount RM750x SHIFT PSU & Connect Core Power',
+    phase: 'Power & Wiring',
+    summary:
+      'Slide the RM750x SHIFT into the basement with the fan facing DOWN and the Type 5 ports facing the right-side cable panel. Pre-plug your needed Type 5 cables first!',
+    checklist: [
+      'Plug 1× 24-pin ATX, 2× 8-pin EPS (CPU), and 1× native 12V-2x6 (GPU) into the RM750x SHIFT side ports.',
+      'Mount PSU with 4 rear screws (fan down over bottom dust filter).',
+      'Connect ATX_PWR1 (24-pin) and CPU_PWR1 + CPU_PWR2 (dual 8-pin).',
+    ],
+    safetyTip: 'Use ONLY the Corsair Type 5 cables from the RM750x SHIFT box. Verify "CPU" labels on CPU_PWR1/2.',
+    relatedComponents: ['psu', 'motherboard'],
+    relatedWireIds: ['wire-atx24', 'wire-eps1'],
+  },
+  {
+    step: 6,
+    title: 'Connect Fractal North Front Panel I/O',
+    phase: 'Power & Wiring',
+    summary:
+      'Connect the case USB-C, USB 3.0, HD Audio, and Power Switch / LED leads along the right and bottom motherboard edges.',
+    checklist: [
+      'Front USB-C → JUSBC1 (right edge, below ATX_PWR1).',
+      'Front USB 3.0 (19-pin) → JUSB3 (align notch carefully).',
+      'HD AUDIO → JAUD1 (bottom-left corner).',
+      'POWER SW (pins 6 & 8) + POWER LED (pins 2 & 4) → JFP1 (bottom-right).',
+    ],
+    safetyTip: 'Insert the 19-pin USB 3.0 plug straight in—bent pins are the #1 rookie front-panel mishap.',
+    relatedComponents: ['case', 'motherboard'],
+    relatedWireIds: ['wire-usbc', 'wire-usb3', 'wire-jfp1', 'wire-jaud1'],
+  },
+  {
+    step: 7,
+    title: 'Wire Front Intake Fans & 5V ARGB Lighting',
+    phase: 'Power & Wiring',
+    summary:
+      'Connect the two pre-installed Aspect 14 PWM front fans directly to the motherboard and link the cooler ARGB to a 5V header.',
+    checklist: [
+      'Plug Fractal North Aspect 14 front fans into SYS_FAN1 and SYS_FAN2 (or use the PWM fan hub if included in your unit).',
+      'Daisy-chain the Phantom Spirit 3-pin 5V ARGB leads and connect to JARGB_V2_1 (top-right).',
+      'Double-check JRGB1 (bottom-left 12V 4-pin) remains completely EMPTY.',
+    ],
+    safetyTip: '5V ARGB → 3-pin JARGB_V2 ONLY. Plugging into 12V JRGB1 will destroy the fan LEDs.',
+    relatedComponents: ['fans', 'cooler', 'motherboard'],
+    relatedWireIds: ['wire-front-fans', 'wire-cpu-argb'],
+  },
+  {
+    step: 8,
+    title: 'Install RTX 5070 Ti, Native 12V-2x6 & First-Boot Check',
+    phase: 'Final Check',
+    summary:
+      'Install the GPU last so you have maximum room for wiring. Seat the native 12V-2x6 cable completely, install the GPU support bracket, and verify before flipping the PSU switch.',
+    checklist: [
+      'Ensure the MSI EZ PCIe Release button is in the LOCKED position before inserting the GPU (per MSI X870E manual).',
+      'Remove PCIe slot covers 2 & 3, seat RTX 5070 Ti into top PCI_E1 until locked, and secure with 2 rear screws + MSI anti-sag bracket.',
+      'Seat the native 12V-2x6 plug fully into the GPU (zero gap, clip locked, gentle bend ≥35 mm out).',
+      'Gently curve RM750x SHIFT side cables and close the right panel without pinching.',
+      'Flip PSU switch to I, press Power, wait 30–90s for first AM5 DDR5 memory training, then enable AMD EXPO in BIOS.',
+    ],
+    safetyTip: 'Inspect the 12V-2x6 plug from both sides with a flashlight before powering on—zero visible gap!',
+    relatedComponents: ['gpu', 'psu', 'case'],
+    relatedWireIds: ['wire-pcie-gpu', 'wire-gpu-12v2x6'],
+  },
+];
+
+export const CLEARANCE_CHECKS: ClearanceCheck[] = [
+  {
+    label: 'GPU Length (RTX 5070 Ti)',
+    installedMm: 338,
+    maxAllowedMm: 355,
+    status: 'comfortable',
+    note: '+17 mm clearance to front Aspect 14 fans (no front radiator).',
+  },
+  {
+    label: 'CPU Cooler Height (Phantom Spirit 120 SE)',
+    installedMm: 154,
+    maxAllowedMm: 170,
+    status: 'comfortable',
+    note: '+16 mm margin to TG side panel (front fan raised ~9 mm for 45 mm RAM still leaves ~7 mm).',
+  },
+  {
+    label: 'PSU Length (RM750x SHIFT)',
+    installedMm: 160,
+    maxAllowedMm: 255,
+    status: 'comfortable',
+    note: 'Fits easily with rear HDD cage removed/shifted forward.',
+  },
+  {
+    label: 'Case Width for SHIFT Side Ports',
+    installedMm: 210,
+    maxAllowedMm: 215,
+    status: 'snug',
+    note: 'Fractal North is 215 mm wide vs Corsair 210 mm min (+5 mm margin—pre-bend Type 5 cables gently).',
+  },
+];
+
+export const JFP1_PINOUT = [
+  { pin: 2, row: 1, col: 1, label: 'PLED+', color: '#22c55e', note: 'Power LED +' },
+  { pin: 4, row: 1, col: 2, label: 'PLED-', color: '#16a34a', note: 'Power LED -' },
+  { pin: 6, row: 1, col: 3, label: 'PWR+', color: '#f59e0b', note: 'Power SW' },
+  { pin: 8, row: 1, col: 4, label: 'PWR-', color: '#f59e0b', note: 'Power SW' },
+  { pin: 10, row: 1, col: 5, label: 'NC', color: '#64748b', note: 'No Pin (Key)' },
+  { pin: 1, row: 2, col: 1, label: 'HDD+', color: '#475569', note: 'Unused (North)' },
+  { pin: 3, row: 2, col: 2, label: 'HDD-', color: '#475569', note: 'Unused (North)' },
+  { pin: 5, row: 2, col: 3, label: 'RST-', color: '#475569', note: 'Unused (North)' },
+  { pin: 7, row: 2, col: 4, label: 'RST+', color: '#475569', note: 'Unused (North)' },
+  { pin: 9, row: 2, col: 5, label: 'RSVD', color: '#475569', note: 'Reserved' },
+];
