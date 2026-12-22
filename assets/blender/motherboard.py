@@ -338,23 +338,80 @@ def build_pcb(col, mats):
     )
 
 
+def add_trapezoid_front(
+    col,
+    name: str,
+    w_bot: float,
+    w_top: float,
+    h: float,
+    depth: float,
+    x: float,
+    z: float,
+    mat,
+    y_offset: float = 0.0,
+    bevel: float = 0.0,
+):
+    """Create a chamfered trapezoidal prism extruded toward -Y (front of PCB)."""
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    y0 = FRONT_Y - y_offset
+    y1 = y0 - depth
+    hb = w_bot / 2.0
+    ht = w_top / 2.0
+    hh = h / 2.0
+    v_back = [
+        bm.verts.new((x - hb, y0, z - hh)),
+        bm.verts.new((x + hb, y0, z - hh)),
+        bm.verts.new((x + ht, y0, z + hh)),
+        bm.verts.new((x - ht, y0, z + hh)),
+    ]
+    v_front = [
+        bm.verts.new((x - hb, y1, z - hh)),
+        bm.verts.new((x + hb, y1, z - hh)),
+        bm.verts.new((x + ht, y1, z + hh)),
+        bm.verts.new((x - ht, y1, z + hh)),
+    ]
+    bm.faces.new(v_back[::-1])
+    bm.faces.new(v_front)
+    for i in range(4):
+        ni = (i + 1) % 4
+        bm.faces.new([v_back[i], v_back[ni], v_front[ni], v_front[i]])
+    if bevel > 0.0:
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=2, affect="EDGES", clamp_overlap=True)
+    bm.normal_update()
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    obj.data.materials.append(mat)
+    col.objects.link(obj)
+    return obj
+
+
 def build_rear_io_panel(col, mats):
-    """Build the external Rear I/O port panel facing -X on the MSI MAG X870E TOMAHAWK WIFI."""
-    px = -1.246  # Exterior face of Rear_IO_Shield
-    py_mid = FRONT_Y - 0.18  # Vertical center of the Rear I/O shield depth (Y runs from FRONT_Y to FRONT_Y - 0.36)
+    """Build the exact Rear I/O port grid facing -X per official photo mainboard_MSI_MAG_X870E_TOMAHAWK_WIFI_04.webp."""
+    px = -1.246  # Exterior face of Rear_IO_Shield (Y runs from FRONT_Y=-0.01 to FRONT_Y-0.36=-0.37)
+    # 4 Y-lanes across the 0.36 shield depth: y_pcb (nearest PCB) -> y_out (outermost front)
+    y_pcb = FRONT_Y - 0.075
+    y_mid1 = FRONT_Y - 0.145
+    y_mid2 = FRONT_Y - 0.220
+    y_out = FRONT_Y - 0.295
+
+    # Silver metallic outer bezel frame around the dark gunmetal I/O shield
+    frame_t = 0.016
+    add_box(col, "RearIO_Frame_Top", (0.018, 0.36, frame_t), (px, FRONT_Y - 0.18, 1.565), mats["steel"])
+    add_box(col, "RearIO_Frame_Bot", (0.018, 0.36, frame_t), (px, FRONT_Y - 0.18, -0.045), mats["steel"])
+    add_box(col, "RearIO_Frame_Front", (0.018, frame_t, 1.62), (px, FRONT_Y - 0.355, 0.76), mats["steel"])
+    add_box(col, "RearIO_Frame_Back", (0.018, frame_t, 1.62), (px, FRONT_Y - 0.008, 0.76), mats["steel"])
 
     def add_io_port(name, z_pos, y_pos, h_z, d_y, shell_mat, tongue_mat=None):
-        # Metallic outer shell slightly proud of the I/O shield
-        add_box(col, f"{name}_Shell", (0.020, d_y, h_z), (px, y_pos, z_pos), shell_mat, bevel=0.002, segments=1)
-        # Deep hollow cavity facing -X
+        add_box(col, f"{name}_Shell", (0.018, d_y, h_z), (px, y_pos, z_pos), shell_mat, bevel=0.002, segments=1)
         add_box(
             col,
             f"{name}_Cavity",
             (0.014, max(0.012, d_y - 0.016), max(0.012, h_z - 0.016)),
-            (px - 0.005, y_pos, z_pos),
+            (px - 0.004, y_pos, z_pos),
             mats["plastic_cavity"],
         )
-        # Colored internal USB tongue if provided
         if tongue_mat is not None:
             add_box(
                 col,
@@ -379,40 +436,42 @@ def build_rear_io_panel(col, mats):
         col.objects.link(obj)
         return obj
 
-    # 1. Top: Clear CMOS & Flash BIOS push-buttons
-    add_io_round("RearIO_Btn_ClearCMOS", 1.44, py_mid + 0.05, 0.022, 0.022, mats["plastic_black"])
-    add_io_round("RearIO_Btn_FlashBIOS", 1.44, py_mid - 0.05, 0.022, 0.022, mats["plastic_black"])
+    # Row 1 (Top): Flash BIOS & Clear CMOS recessed buttons (near PCB) + silver 'MAG' badge on outer half
+    add_io_round("RearIO_Btn_ClearCMOS", 1.44, y_pcb + 0.02, 0.022, 0.022, mats["steel"])
+    add_io_round("RearIO_Btn_FlashBIOS", 1.44, y_pcb - 0.04, 0.022, 0.022, mats["steel"])
+    add_box(col, "RearIO_MAG_Badge", (0.006, 0.14, 0.065), (px - 0.006, y_out + 0.02, 1.42), mats["steel"])
 
-    # 2. HDMI 2.1 port
-    add_io_port("RearIO_HDMI", 1.32, py_mid, 0.135, 0.055, mats["steel"], tongue_mat=mats["plastic_black"])
+    # Row 2: HDMI 2.1 (near PCB)
+    add_io_port("RearIO_HDMI", 1.29, y_pcb, 0.140, 0.056, mats["steel"], tongue_mat=mats["plastic_black"])
 
-    # 3. USB4 40Gbps Type-C x2 + USB 10Gbps Type-A (Red, Flash BIOS)
-    add_io_port("RearIO_USB4_C1", 1.17, py_mid + 0.06, 0.088, 0.032, mats["steel"], tongue_mat=mats["plastic_black"])
-    add_io_port("RearIO_USB4_C2", 1.17, py_mid - 0.06, 0.088, 0.032, mats["steel"], tongue_mat=mats["plastic_black"])
-    add_io_port("RearIO_USB10G_Red1", 1.03, py_mid + 0.06, 0.135, 0.062, mats["steel"], tongue_mat=mats["usb_red"])
-    add_io_port("RearIO_USB10G_C3", 1.03, py_mid - 0.06, 0.088, 0.032, mats["steel"], tongue_mat=mats["plastic_black"])
+    # Row 3: USB4 40G Type-C #1 (near PCB) + USB 10G Type-A Red / Flash BIOS (mid)
+    add_io_port("RearIO_USB4_C1", 1.11, y_pcb, 0.095, 0.038, mats["chrome"], tongue_mat=mats["plastic_black"])
+    add_io_port("RearIO_USB10G_Red1", 1.11, y_mid1 - 0.015, 0.135, 0.060, mats["steel"], tongue_mat=mats["usb_red"])
 
-    # 4. Stacked USB 10Gbps (Red) & USB 5Gbps (Blue) Type-A blocks
-    add_io_port("RearIO_USB10G_Red2", 0.87, py_mid + 0.06, 0.135, 0.062, mats["steel"], tongue_mat=mats["usb_red"])
-    add_io_port("RearIO_USB10G_Red3", 0.87, py_mid - 0.06, 0.135, 0.062, mats["steel"], tongue_mat=mats["usb_red"])
-    add_io_port("RearIO_USB5G_Blue1", 0.70, py_mid + 0.06, 0.135, 0.062, mats["steel"], tongue_mat=mats["usb_blue"])
-    add_io_port("RearIO_USB5G_Blue2", 0.70, py_mid - 0.06, 0.135, 0.062, mats["steel"], tongue_mat=mats["usb_blue"])
+    # Row 4: USB4 40G Type-C #2 (near PCB) + 3x stacked USB 5G Type-A Blue
+    add_io_port("RearIO_USB4_C2", 0.90, y_pcb, 0.095, 0.038, mats["chrome"], tongue_mat=mats["plastic_black"])
+    for idx, yb in enumerate([y_mid1 - 0.01, y_mid2 - 0.005, y_out + 0.005], start=1):
+        add_io_port(f"RearIO_USB5G_Blue{idx}", 0.90, yb, 0.135, 0.056, mats["steel"], tongue_mat=mats["usb_blue"])
 
-    # 5. 5G LAN RJ45 + 2x USB 5Gbps (Blue)
-    add_io_port("RearIO_LAN_5G", 0.50, py_mid, 0.155, 0.150, mats["steel"])
-    add_io_port("RearIO_USB5G_Blue3", 0.33, py_mid + 0.06, 0.135, 0.062, mats["steel"], tongue_mat=mats["usb_blue"])
-    add_io_port("RearIO_USB5G_Blue4", 0.33, py_mid - 0.06, 0.135, 0.062, mats["steel"], tongue_mat=mats["usb_blue"])
+    # Row 5: 4x stacked USB 2.0 Type-A Black (2x2 stack across the shield depth)
+    for idx, yb in enumerate([y_pcb, y_mid1, y_mid2, y_out], start=1):
+        add_io_port(f"RearIO_USB2_Black{idx}", 0.69, yb, 0.135, 0.054, mats["steel"], tongue_mat=mats["plastic_black"])
 
-    # 6. Dual Wi-Fi 7 EZ-Antenna Quick-Connect Coaxial Jacks (brass/gold)
-    for idx, dy in enumerate([0.055, -0.055], start=1):
-        add_io_round(f"RearIO_WiFi7_Nut_{idx}", 0.18, py_mid + dy, 0.036, 0.035, mats["gold"])
-        add_io_round(f"RearIO_WiFi7_Pin_{idx}", 0.18, py_mid + dy, 0.014, 0.055, mats["chrome"])
+    # Row 6: USB-C 10G (near PCB) + USB 10G Type-A Red (mid) + 5G LAN RJ45 (outer)
+    add_io_port("RearIO_USBC_10G", 0.47, y_pcb, 0.095, 0.038, mats["chrome"], tongue_mat=mats["plastic_black"])
+    add_io_port("RearIO_USB10G_Red2", 0.47, y_mid1 - 0.01, 0.135, 0.058, mats["steel"], tongue_mat=mats["usb_red"])
+    add_io_port("RearIO_LAN_5G", 0.47, y_out + 0.025, 0.155, 0.135, mats["steel"])
 
-    # 7. Bottom: Optical S/PDIF Out + 2x 3.5mm Audio Jacks (Line-Out & Mic-In)
-    add_io_port("RearIO_SPDIF", 0.05, py_mid + 0.075, 0.088, 0.088, mats["plastic_black"])
-    for tag, dy, ring_mat in [("LineOut", 0.0, mats["usb_red"]), ("MicIn", -0.085, mats["gold"])]:
-        add_io_round(f"RearIO_Audio_{tag}_Ring", 0.05, py_mid + dy, 0.032, 0.022, ring_mat)
-        add_io_round(f"RearIO_Audio_{tag}_Hole", 0.05, py_mid + dy, 0.018, 0.028, mats["plastic_cavity"])
+    # Row 7: Dual Wi-Fi 7 EZ-Antenna Quick-Connect Coaxial Jacks (gold/chrome)
+    for idx, yw in enumerate([y_mid1 - 0.01, y_out + 0.01], start=1):
+        add_io_round(f"RearIO_WiFi7_Nut_{idx}", 0.25, yw, 0.040, 0.038, mats["gold"])
+        add_io_round(f"RearIO_WiFi7_Pin_{idx}", 0.25, yw, 0.016, 0.058, mats["chrome"])
+
+    # Row 8 (Bottom): Optical S/PDIF Out (near PCB) + MIC-IN & L-OUT 3.5mm Audio Jacks (dark steel rings)
+    add_io_port("RearIO_SPDIF", 0.08, y_pcb, 0.088, 0.088, mats["plastic_black"])
+    for tag, ya in [("MicIn", y_mid2 + 0.01), ("LineOut", y_out + 0.01)]:
+        add_io_round(f"RearIO_Audio_{tag}_Ring", 0.08, ya, 0.034, 0.022, mats["gunmetal_mid"])
+        add_io_round(f"RearIO_Audio_{tag}_Hole", 0.08, ya, 0.018, 0.028, mats["plastic_cavity"])
 
 
 def build_pcb_backside(col, mats):
@@ -496,12 +555,12 @@ def build_vrm_and_io(col, mats):
     add_cylinder_front(col, "VRM_Inner_ScrewTop", 0.020, 0.012, -0.52, 0.96, mats["plastic_black"], y_offset=0.21, vertices=8)
     add_cylinder_front(col, "VRM_Inner_ScrewBot", 0.020, 0.012, -0.52, 0.32, mats["plastic_black"], y_offset=0.21, vertices=8)
 
-    # === 2. TOP EXTENDED VRM HEATSINK (centered over AM5, RIGHT of CPU_PWR1/2) ===
-    add_box_front(col, "VRM_Top_Main", 0.86, 0.26, 0.27, 0.06, 1.41, mats["gunmetal"], bevel=0.014, segments=2)
-    add_box_front(col, "VRM_Top_UpperCap", 0.78, 0.13, 0.035, 0.06, 1.47, mats["gunmetal_dark"], y_offset=0.26, bevel=0.008)
-    for i in range(3):
-        add_box_front(col, f"VRM_Top_Rib_{i}", 0.82, 0.022, 0.03, 0.06, 1.32 + i * 0.032, mats["gunmetal_mid"], y_offset=0.24)
-    add_text_front(col, "VRM_Top_MAG", "MAG", 0.06, 1.475, 0.075, mats["mag_lime"], y_offset=0.295, extrude=0.003)
+    # === 2. TOP EXTENDED VRM HEATSINK (angled trapezoidal MAG cap centered over AM5) ===
+    add_box_front(col, "VRM_Top_Main", 0.86, 0.24, 0.26, 0.06, 1.38, mats["gunmetal"], bevel=0.012, segments=2)
+    add_trapezoid_front(col, "VRM_Top_UpperCap", 0.78, 0.62, 0.14, 0.042, 0.06, 1.47, mats["gunmetal_dark"], y_offset=0.25, bevel=0.006)
+    for i in range(4):
+        add_box_front(col, f"VRM_Top_Rib_{i}", 0.84, 0.016, 0.030, 0.06, 1.29 + i * 0.026, mats["gunmetal_mid"], y_offset=0.235)
+    add_text_front(col, "VRM_Top_MAG", "MAG", 0.06, 1.475, 0.072, mats["mag_lime"], y_offset=0.294, extrude=0.003)
 
     # === 3. 14+2+1 VRM CHOKES & SOLID SILVER CAPACITORS ===
     for i in range(9):
@@ -571,15 +630,17 @@ def build_pcie_and_m2_armor(col, mats):
     add_box_front(col, "M2_23_LowerBar", 0.98, 0.055, 0.028, -0.18, -0.76, mats["gunmetal_mid"], y_offset=0.095, bevel=0.004)
     add_text_front(col, "M2_23_Num02", "02.", -0.56, -0.54, 0.038, mats["gunmetal_mid"], y_offset=0.115, extrude=0.002)
     add_text_front(col, "M2_23_Num03", "03.", -0.56, -0.64, 0.038, mats["gunmetal_mid"], y_offset=0.115, extrude=0.002)
+    add_text_front(col, "M2_23_Serial", "AUG 1986 2FSP-3X", 0.02, -0.68, 0.028, mats["gunmetal_mid"], y_offset=0.115, extrude=0.0015)
     add_dot_cluster(col, "M2_23_Dots", -0.38, -0.58, y_offset=0.115, mat=mats["plastic_black"], cols=3, rows=2, spacing=0.030)
 
     # === 4. PCI_E2 — FULL-LENGTH BLACK x16-SIZED SLOT ===
     add_box_front(col, "PCIE2_Body", 1.08, 0.095, 0.088, -0.32, -0.90, mats["plastic_black"], bevel=0.004)
     add_box_front(col, "PCIE2_Inner", 1.02, 0.036, 0.015, -0.32, -0.90, mats["plastic_grey"], y_offset=0.078)
 
-    # === 5. M2_4 SHIELD FROZR ('04.') ===
+    # === 5. M2_4 SHIELD FROZR ('04.' + diagonal groove seam) ===
     add_box_front(col, "M2_4_Body", 1.10, 0.20, 0.095, -0.22, -1.10, mats["gunmetal"], bevel=0.010, segments=2)
     add_box_front(col, "M2_4_Face", 1.04, 0.13, 0.018, -0.22, -1.10, mats["gunmetal_dark"], y_offset=0.090, bevel=0.004)
+    add_box_front(col, "M2_4_DiagSeam", 0.18, 0.012, 0.008, -0.34, -1.10, mats["plastic_black"], y_offset=0.106, rot_y=math.radians(42))
     add_box_front(col, "M2_4_LimeTab", 0.025, 0.042, 0.010, -0.73, -1.07, mats["mag_lime"], y_offset=0.108)
     add_text_front(col, "M2_4_Num04", "04.", -0.64, -1.07, 0.040, mats["gunmetal_mid"], y_offset=0.108, extrude=0.002)
     add_dot_cluster(col, "M2_4_Dots", -0.49, -1.07, y_offset=0.108, mat=mats["plastic_black"], cols=3, rows=2, spacing=0.028)
@@ -785,9 +846,9 @@ def build_headers_and_connectors(col, mats):
     add_power_socket(col, "CPU_PWR1", 4, 2, -0.68, 1.45, 0.125, mats, latch_side="top")
     add_power_socket(col, "CPU_PWR2", 4, 2, -0.47, 1.45, 0.125, mats, latch_side="top")
 
-    # CPU_FAN1 (black), PUMP_SYS1 (white base!), JARGB_V2_3 (3-pin white, pin 3 missing), SYS_FAN1 (black)
+    # CPU_FAN1 (black), PUMP_SYS1 (black per official photo), JARGB_V2_3 (3-pin white), SYS_FAN1 (black)
     add_fan_header(col, "CPU_FAN1", 0.62, 1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
-    add_fan_header(col, "PUMP_SYS1", 0.77, 1.46, mats, base_mat=mats["plastic_white"], tab_side="top")
+    add_fan_header(col, "PUMP_SYS1", 0.77, 1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
     add_pin_header(col, "JARGB_V2_3_5V", 4, 1, 0.91, 1.46, mats, base_mat=mats["plastic_white"], missing_cells=((2, 0),))
     add_fan_header(col, "SYS_FAN1", 1.04, 1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
 
