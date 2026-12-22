@@ -237,7 +237,7 @@ export const Schematic2D: React.FC = () => {
                   • 2× 4-pin PWM → Y-splitter → CPU_FAN1
                 </text>
                 <text x={38} y={203} fill="var(--svg-subtext)" fontSize={11}>
-                  • 2× 5V 3-pin ARGB → JARGB_V2_1
+                  • 2× 5V 3-pin ARGB → JARGB_V2_3
                 </text>
                 <text x={38} y={220} fill="#ef4444" fontSize={10.5} fontWeight={700}>
                   ! Peel base sticker • 5V ARGB only
@@ -371,27 +371,106 @@ export const Schematic2D: React.FC = () => {
                   stroke="var(--svg-pcb-stroke)"
                   strokeWidth={2.5}
                 />
-                {/* Rear I/O Shroud */}
+                {/* Left Rear I/O + Two-Tier VRM Heatsink */}
                 <rect
-                  x={BOARD_X + 12}
-                  y={BOARD_Y + 46}
-                  width={54}
-                  height={165}
+                  x={BOARD_X + 10}
+                  y={BOARD_Y + 34}
+                  width={56}
+                  height={186}
                   rx={6}
                   fill="var(--svg-block)"
                   stroke="var(--svg-block-stroke)"
                 />
+                <rect
+                  x={BOARD_X + 16}
+                  y={BOARD_Y + 46}
+                  width={44}
+                  height={16}
+                  rx={3}
+                  fill="rgba(132, 204, 22, 0.16)"
+                  stroke="#84cc16"
+                  strokeWidth={1}
+                />
                 <text
-                  x={BOARD_X + 39}
-                  y={BOARD_Y + 132}
-                  fill="var(--svg-subtext)"
-                  fontSize={10}
+                  x={BOARD_X + 38}
+                  y={BOARD_Y + 58}
+                  fill="#84cc16"
+                  fontSize={9}
+                  fontWeight={700}
                   fontFamily="var(--font-mono)"
                   textAnchor="middle"
-                  transform={`rotate(-90 ${BOARD_X + 39} ${BOARD_Y + 132})`}
+                >
+                  MAG
+                </text>
+                <text
+                  x={BOARD_X + 38}
+                  y={BOARD_Y + 140}
+                  fill="var(--svg-subtext)"
+                  fontSize={9.5}
+                  fontFamily="var(--font-mono)"
+                  textAnchor="middle"
+                  transform={`rotate(-90 ${BOARD_X + 38} ${BOARD_Y + 140})`}
                 >
                   REAR I/O + VRM HEATSINK
                 </text>
+
+                {/* Top Extended VRM Heatsink (MAG) */}
+                <rect
+                  x={BOARD_X + 156}
+                  y={BOARD_Y + 8}
+                  width={90}
+                  height={32}
+                  rx={5}
+                  fill="var(--svg-block)"
+                  stroke="var(--svg-block-stroke)"
+                />
+                <text
+                  x={BOARD_X + 201}
+                  y={BOARD_Y + 28}
+                  fill="#84cc16"
+                  fontSize={10}
+                  fontWeight={700}
+                  fontFamily="var(--font-mono)"
+                  textAnchor="middle"
+                >
+                  MAG VRM
+                </text>
+
+                {/* EZ Digi-Debug '88' LED Display (top-right above ATX_PWR1) */}
+                <rect
+                  x={BOARD_X + 368}
+                  y={BOARD_Y + 50}
+                  width={26}
+                  height={24}
+                  rx={3}
+                  fill="#0f172a"
+                  stroke="#94a3b8"
+                  strokeWidth={1}
+                />
+                <text
+                  x={BOARD_X + 381}
+                  y={BOARD_Y + 66}
+                  fill="#f8fafc"
+                  fontSize={11}
+                  fontWeight={700}
+                  fontFamily="var(--font-mono)"
+                  textAnchor="middle"
+                >
+                  88
+                </text>
+
+                {/* MSI EZ PCIe Release Push-Button */}
+                <rect
+                  x={BOARD_X + 344}
+                  y={BOARD_Y + 214}
+                  width={22}
+                  height={22}
+                  rx={4}
+                  fill="var(--svg-block)"
+                  stroke="#84cc16"
+                  strokeWidth={1.2}
+                />
+                <circle cx={BOARD_X + 355} cy={BOARD_Y + 225} r={5.5} fill="#84cc16" opacity={0.75} />
 
                 {/* CPU Socket AM5 */}
                 <g
@@ -400,10 +479,10 @@ export const Schematic2D: React.FC = () => {
                   onClick={() => setSelection({ kind: 'component', item: 'cpu' })}
                 >
                   <rect
-                    x={BOARD_X + 108}
-                    y={BOARD_Y + 92}
-                    width={116}
-                    height={116}
+                    x={BOARD_X + 106}
+                    y={BOARD_Y + 80}
+                    width={114}
+                    height={114}
                     rx={8}
                     fill="rgba(249, 115, 22, 0.14)"
                     stroke="#f97316"
@@ -411,12 +490,12 @@ export const Schematic2D: React.FC = () => {
                   />
                   {/* Gold triangle indicator */}
                   <polygon
-                    points={`${BOARD_X + 114},${BOARD_Y + 98} ${BOARD_X + 128},${BOARD_Y + 98} ${BOARD_X + 114},${BOARD_Y + 112}`}
+                    points={`${BOARD_X + 112},${BOARD_Y + 86} ${BOARD_X + 126},${BOARD_Y + 86} ${BOARD_X + 112},${BOARD_Y + 100}`}
                     fill="#facc15"
                   />
                   <text
-                    x={BOARD_X + 166}
-                    y={BOARD_Y + 144}
+                    x={BOARD_X + 163}
+                    y={BOARD_Y + 131}
                     fill="var(--svg-text)"
                     fontSize={12}
                     fontWeight={700}
@@ -425,8 +504,8 @@ export const Schematic2D: React.FC = () => {
                     SOCKET AM5
                   </text>
                   <text
-                    x={BOARD_X + 166}
-                    y={BOARD_Y + 162}
+                    x={BOARD_X + 163}
+                    y={BOARD_Y + 149}
                     fill="#f97316"
                     fontSize={11}
                     fontFamily="var(--font-mono)"
@@ -435,8 +514,8 @@ export const Schematic2D: React.FC = () => {
                     Ryzen 7 9850X3D
                   </text>
                   <text
-                    x={BOARD_X + 166}
-                    y={BOARD_Y + 180}
+                    x={BOARD_X + 163}
+                    y={BOARD_Y + 167}
                     fill="var(--svg-subtext)"
                     fontSize={9.5}
                     textAnchor="middle"
@@ -453,14 +532,14 @@ export const Schematic2D: React.FC = () => {
                 >
                   {['A1', 'A2', 'B1', 'B2'].map((slot, idx) => {
                     const active = slot === 'A2' || slot === 'B2';
-                    const sx = BOARD_X + 252 + idx * 24;
+                    const sx = BOARD_X + 246 + idx * 24;
                     return (
                       <g key={slot}>
                         <rect
                           x={sx}
-                          y={BOARD_Y + 72}
+                          y={BOARD_Y + 56}
                           width={16}
-                          height={158}
+                          height={152}
                           rx={3}
                           fill={active ? 'rgba(56, 189, 248, 0.28)' : 'var(--svg-block)'}
                           stroke={active ? '#38bdf8' : 'var(--svg-block-stroke)'}
@@ -468,7 +547,7 @@ export const Schematic2D: React.FC = () => {
                         />
                         <text
                           x={sx + 8}
-                          y={BOARD_Y + 244}
+                          y={BOARD_Y + 221}
                           fill={active ? '#38bdf8' : 'var(--svg-subtext)'}
                           fontSize={9.5}
                           fontWeight={active ? 700 : 500}
@@ -481,10 +560,10 @@ export const Schematic2D: React.FC = () => {
                     );
                   })}
                   <text
-                    x={BOARD_X + 296}
-                    y={BOARD_Y + 64}
+                    x={BOARD_X + 290}
+                    y={BOARD_Y + 48}
                     fill="#38bdf8"
-                    fontSize={9.5}
+                    fontSize={9}
                     fontWeight={700}
                     fontFamily="var(--font-mono)"
                     textAnchor="middle"
@@ -493,36 +572,36 @@ export const Schematic2D: React.FC = () => {
                   </text>
                 </g>
 
-                {/* M2_1 Slot */}
+                {/* 1. M2_1 EZ Shield Frozr II (01. TOMAHAWK) */}
                 <g
                   data-interactive="true"
                   style={{ cursor: 'pointer' }}
                   onClick={() => setSelection({ kind: 'component', item: 'ssd' })}
                 >
                   <rect
-                    x={BOARD_X + 86}
-                    y={BOARD_Y + 256}
-                    width={176}
-                    height={30}
+                    x={BOARD_X + 34}
+                    y={BOARD_Y + 238}
+                    width={226}
+                    height={28}
                     rx={5}
                     fill="rgba(192, 132, 252, 0.2)"
                     stroke="#c084fc"
                     strokeWidth={1.8}
                   />
                   <text
-                    x={BOARD_X + 174}
-                    y={BOARD_Y + 275}
+                    x={BOARD_X + 147}
+                    y={BOARD_Y + 256}
                     fill="var(--svg-text)"
-                    fontSize={10.5}
+                    fontSize={10}
                     fontWeight={700}
                     fontFamily="var(--font-mono)"
                     textAnchor="middle"
                   >
-                    M2_1 • 970 EVO Plus (CPU Direct)
+                    01. M2_1 • 970 EVO Plus (CPU Direct)
                   </text>
                 </g>
 
-                {/* PCI_E1 Armored x16 Slot */}
+                {/* 2. PCI_E1 Armored PCIe 5.0 x16 Slot */}
                 <g
                   data-interactive="true"
                   style={{ cursor: 'pointer' }}
@@ -530,8 +609,8 @@ export const Schematic2D: React.FC = () => {
                 >
                   <rect
                     x={BOARD_X + 30}
-                    y={BOARD_Y + 302}
-                    width={240}
+                    y={BOARD_Y + 274}
+                    width={234}
                     height={28}
                     rx={4}
                     fill="rgba(132, 204, 22, 0.2)"
@@ -539,36 +618,36 @@ export const Schematic2D: React.FC = () => {
                     strokeWidth={2}
                   />
                   <text
-                    x={BOARD_X + 150}
-                    y={BOARD_Y + 320}
+                    x={BOARD_X + 147}
+                    y={BOARD_Y + 292}
                     fill="var(--svg-text)"
-                    fontSize={10.5}
+                    fontSize={10}
                     fontWeight={700}
                     fontFamily="var(--font-mono)"
                     textAnchor="middle"
                   >
-                    PCI_E1 • Armored PCIe 5.0 x16 (GPU)
+                    PCI_E1 • Steel Armor PCIe 5.0 x16 (GPU)
                   </text>
                 </g>
 
-                {/* X870E Chipset Heatsink */}
+                {/* Tall 3-Section X870E Chipset Heatsink */}
                 <g
                   data-interactive="true"
                   style={{ cursor: 'pointer' }}
                   onClick={() => setSelection({ kind: 'component', item: 'motherboard' })}
                 >
                   <rect
-                    x={BOARD_X + 254}
-                    y={BOARD_Y + 356}
+                    x={BOARD_X + 258}
+                    y={BOARD_Y + 312}
                     width={106}
-                    height={92}
+                    height={132}
                     rx={8}
                     fill="var(--svg-block)"
                     stroke="var(--svg-block-stroke)"
                   />
                   <text
-                    x={BOARD_X + 307}
-                    y={BOARD_Y + 394}
+                    x={BOARD_X + 311}
+                    y={BOARD_Y + 362}
                     fill="var(--svg-text)"
                     fontSize={11}
                     fontWeight={700}
@@ -578,58 +657,80 @@ export const Schematic2D: React.FC = () => {
                     MAG X870E
                   </text>
                   <text
-                    x={BOARD_X + 307}
-                    y={BOARD_Y + 412}
-                    fill="#10b981"
-                    fontSize={10}
+                    x={BOARD_X + 311}
+                    y={BOARD_Y + 380}
+                    fill="#84cc16"
+                    fontSize={9.8}
+                    fontWeight={700}
                     fontFamily="var(--font-mono)"
                     textAnchor="middle"
                   >
                     TOMAHAWK WIFI
                   </text>
                   <text
-                    x={BOARD_X + 307}
-                    y={BOARD_Y + 430}
+                    x={BOARD_X + 311}
+                    y={BOARD_Y + 398}
                     fill="var(--svg-subtext)"
-                    fontSize={9}
+                    fontSize={8.8}
                     textAnchor="middle"
                   >
                     ATX 305 × 244 mm
                   </text>
                 </g>
 
-                {/* M2_2 note */}
+                {/* 3. M2_2 + M2_3 Double-Height Shield Frozr (02. / 03.) */}
                 <rect
-                  x={BOARD_X + 46}
-                  y={BOARD_Y + 368}
-                  width={186}
-                  height={24}
+                  x={BOARD_X + 42}
+                  y={BOARD_Y + 312}
+                  width={202}
+                  height={34}
                   rx={4}
                   fill="var(--svg-block)"
                   stroke="var(--svg-block-stroke)"
                   strokeDasharray="4 3"
                 />
                 <text
-                  x={BOARD_X + 139}
-                  y={BOARD_Y + 384}
+                  x={BOARD_X + 143}
+                  y={BOARD_Y + 333}
                   fill="var(--svg-subtext)"
-                  fontSize={9}
+                  fontSize={8.8}
                   fontFamily="var(--font-mono)"
                   textAnchor="middle"
                 >
-                  M2_2 (Unused — shares USB4 lanes)
+                  02./03. M2_2 &amp; M2_3 (Unused — skips USB4)
                 </text>
 
-                {/* M2_4 Slot (Apacer AS2280P4 256GB) */}
+                {/* 4. PCI_E2 Full-Length Slot (PCIe 3.0 x1) */}
+                <rect
+                  x={BOARD_X + 30}
+                  y={BOARD_Y + 354}
+                  width={214}
+                  height={20}
+                  rx={3}
+                  fill="var(--svg-block)"
+                  stroke="var(--svg-block-stroke)"
+                />
+                <text
+                  x={BOARD_X + 137}
+                  y={BOARD_Y + 368}
+                  fill="var(--svg-subtext)"
+                  fontSize={8.6}
+                  fontFamily="var(--font-mono)"
+                  textAnchor="middle"
+                >
+                  PCI_E2 • PCIe 3.0 x1 (Full-Length)
+                </text>
+
+                {/* 5. M2_4 Shield Frozr (04. — Apacer AS2280P4 256GB) */}
                 <g
                   data-interactive="true"
                   style={{ cursor: 'pointer' }}
                   onClick={() => setSelection({ kind: 'component', item: 'ssd2' })}
                 >
                   <rect
-                    x={BOARD_X + 46}
-                    y={BOARD_Y + 414}
-                    width={186}
+                    x={BOARD_X + 42}
+                    y={BOARD_Y + 382}
+                    width={202}
                     height={28}
                     rx={5}
                     fill="rgba(168, 85, 247, 0.2)"
@@ -637,17 +738,38 @@ export const Schematic2D: React.FC = () => {
                     strokeWidth={1.8}
                   />
                   <text
-                    x={BOARD_X + 139}
-                    y={BOARD_Y + 432}
+                    x={BOARD_X + 143}
+                    y={BOARD_Y + 400}
                     fill="var(--svg-text)"
-                    fontSize={9.8}
+                    fontSize={9.6}
                     fontWeight={700}
                     fontFamily="var(--font-mono)"
                     textAnchor="middle"
                   >
-                    M2_4 • Apacer AS2280P4 256GB
+                    04. M2_4 • Apacer AS2280P4 256GB
                   </text>
                 </g>
+
+                {/* 6. PCI_E3 Full-Length Slot (PCIe 4.0 x4) */}
+                <rect
+                  x={BOARD_X + 30}
+                  y={BOARD_Y + 418}
+                  width={214}
+                  height={20}
+                  rx={3}
+                  fill="var(--svg-block)"
+                  stroke="var(--svg-block-stroke)"
+                />
+                <text
+                  x={BOARD_X + 137}
+                  y={BOARD_Y + 432}
+                  fill="var(--svg-subtext)"
+                  fontSize={8.6}
+                  fontFamily="var(--font-mono)"
+                  textAnchor="middle"
+                >
+                  PCI_E3 • PCIe 4.0 x4 (Full-Length)
+                </text>
 
                 {/* Clickable Motherboard Headers */}
                 {MOBO_HEADERS.map((hdr) => {

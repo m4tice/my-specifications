@@ -210,3 +210,8 @@ __marimo__/
 node_modules/
 *.local
 *.tsbuildinfo
+
+# Blender auto-backups
+*.blend1
+*.blend2
+
