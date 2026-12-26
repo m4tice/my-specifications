@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
+  ContactShadows,
   Environment,
   Html,
   Lightformer,
@@ -34,6 +35,7 @@ interface ShowcaseConfig {
   cameraPos: [number, number, number];
   turntableY: number;
   turntableRadius: number;
+  studioTheme?: 'light' | 'neutral';
   callouts: PortCallout[];
 }
 
@@ -212,16 +214,17 @@ const SHOWCASE_CONFIGS: Record<ComponentId, ShowcaseConfig> = {
     ],
   },
   case: {
-    cameraPos: [5.4, 3.0, 5.8],
+    cameraPos: [6.8, 3.4, 7.2],
     turntableY: -2.42,
     turntableRadius: 2.95,
+    studioTheme: 'neutral',
     callouts: [
       {
         id: 'oak-slats',
         label: '10× NATURAL OAK SLATS',
         detail: 'High-Airflow Front Fascia + Dust Filter',
-        anchor: [2.22, 0.15, 0.05],
-        elbow: [3.15, 0.72, 0.85],
+        anchor: [2.23, 0.15, -0.15],
+        elbow: [3.25, 0.35, -0.85],
         align: 'right',
       },
       {
@@ -229,23 +232,23 @@ const SHOWCASE_CONFIGS: Record<ComponentId, ShowcaseConfig> = {
         label: 'TOP-FRONT I/O DECK',
         detail: 'Power • 3.5mm Audio/Mic • 2× USB 3.0 • USB-C',
         anchor: [1.62, 2.35, 0.0],
-        elbow: [2.35, 2.95, 0.75],
+        elbow: [2.45, 2.95, 0.15],
         align: 'right',
       },
       {
         id: 'leather-tab',
         label: 'TAN LEATHER PULL-TAB',
         detail: 'Tool-Less Removable Top Perforated Mesh',
-        anchor: [-2.26, 2.31, 0.0],
-        elbow: [-2.95, 2.88, 0.55],
+        anchor: [-2.24, 2.32, 0.0],
+        elbow: [-2.95, 2.88, 0.25],
         align: 'left',
       },
       {
         id: 'tg-panel',
         label: 'CLEAR TEMPERED GLASS',
         detail: 'FD-C-NOR1C-04 • Chalk White Trim + Captive Screws',
-        anchor: [-0.45, 0.25, 1.06],
-        elbow: [-1.45, 1.25, 2.15],
+        anchor: [0.35, 0.95, 1.07],
+        elbow: [-1.15, 1.55, 2.05],
         align: 'left',
       },
       {
@@ -253,7 +256,7 @@ const SHOWCASE_CONFIGS: Record<ComponentId, ShowcaseConfig> = {
         label: '7× VENTED PCIE SLOTS',
         detail: 'Reusable Covers • 355 mm Max GPU Clearance',
         anchor: [-2.22, -0.45, -0.25],
-        elbow: [-3.15, -0.55, -0.95],
+        elbow: [-3.25, -0.35, -0.65],
         align: 'left',
       },
       {
@@ -261,7 +264,7 @@ const SHOWCASE_CONFIGS: Record<ComponentId, ShowcaseConfig> = {
         label: 'PSU SHROUD & CABLE TRAY',
         detail: '2× Rubber Grommets • 3× Fractal Velcro Straps',
         anchor: [-0.85, -1.45, 0.92],
-        elbow: [-1.85, -1.85, 1.95],
+        elbow: [-2.05, -1.75, 1.75],
         align: 'left',
       },
     ],
@@ -786,7 +789,12 @@ const ShowroomStage: React.FC<ShowroomStageProps> = ({
   const turntableRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<any>(null);
   const userDragging = useRef(false);
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
+  const isNeutral = config.studioTheme === 'neutral';
+
+  useEffect(() => {
+    gl.toneMappingExposure = isNeutral ? 1.0 : 1.35;
+  }, [gl, isNeutral]);
 
   useEffect(() => {
     camera.position.set(...config.cameraPos);
@@ -808,16 +816,16 @@ const ShowroomStage: React.FC<ShowroomStageProps> = ({
 
   return (
     <>
-      <color attach="background" args={['#ffffff']} />
+      <color attach="background" args={[isNeutral ? '#e2e8f0' : '#f8fafc']} />
 
-      {/* Clean bright 360-degree photography softbox studio lighting so dark matte PCBs & brushed metal read clearly */}
-      <hemisphereLight args={['#ffffff', '#cbd5e1', 1.65]} />
-      <ambientLight intensity={1.25} />
-      <directionalLight position={[4, 6, 8]} intensity={2.2} color="#ffffff" />
-      <directionalLight position={[-6, 3, 6]} intensity={1.55} color="#f8fafc" />
-      <directionalLight position={[0, 5, -7]} intensity={1.45} color="#e2e8f0" />
-      <directionalLight position={[0, -4, 5]} intensity={0.75} color="#f1f5f9" />
-      <Environment resolution={256} environmentIntensity={1.6}>
+      {/* Balanced 360-degree studio lighting: neutral contrast for Chalk White chassis, high-key softbox for dark PCBs */}
+      <hemisphereLight args={['#ffffff', isNeutral ? '#94a3b8' : '#cbd5e1', isNeutral ? 0.95 : 1.65]} />
+      <ambientLight intensity={isNeutral ? 0.45 : 1.25} />
+      <directionalLight position={[5, 8, 7]} intensity={isNeutral ? 1.45 : 2.2} color="#ffffff" />
+      <directionalLight position={[-6, 3, 6]} intensity={isNeutral ? 0.65 : 1.55} color="#f1f5f9" />
+      <directionalLight position={[0, 5, -7]} intensity={isNeutral ? 0.85 : 1.45} color="#e2e8f0" />
+      <directionalLight position={[0, -4, 5]} intensity={isNeutral ? 0.35 : 0.75} color="#cbd5e1" />
+      <Environment resolution={256} environmentIntensity={isNeutral ? 0.85 : 1.6}>
         <Lightformer form="rect" intensity={3.2} position={[0, 7, 2]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 12, 1]} color="#ffffff" />
         <Lightformer form="rect" intensity={2.8} position={[5, 3, 7]} scale={[9, 7, 1]} color="#ffffff" />
         <Lightformer form="rect" intensity={2.6} position={[-6, 2, 6]} scale={[9, 7, 1]} color="#f8fafc" />
@@ -825,15 +833,16 @@ const ShowroomStage: React.FC<ShowroomStageProps> = ({
         <Lightformer form="ring" intensity={1.8} position={[0, -5, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[10, 10, 1]} color="#e2e8f0" />
       </Environment>
 
-      {/* Subtle showroom turntable ring */}
-      <mesh position={[0, config.turntableY, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[config.turntableRadius * 0.96, config.turntableRadius, 72]} />
-        <meshBasicMaterial color="#cbd5e1" side={THREE.DoubleSide} />
-      </mesh>
-      <mesh position={[0, config.turntableY - 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[config.turntableRadius * 0.96, 72]} />
-        <meshBasicMaterial color="#f8fafc" transparent opacity={0.85} />
-      </mesh>
+      {/* Barely-noticeable soft studio floor shadow cast by the spinning model */}
+      <ContactShadows
+        position={[0, config.turntableY, 0]}
+        opacity={isNeutral ? 0.26 : 0.18}
+        scale={config.turntableRadius * 3.4}
+        blur={2.8}
+        far={Math.max(4, config.turntableRadius * 2.5)}
+        resolution={256}
+        color="#334155"
+      />
 
       {/* Clockwise-spinning showcase assembly (model + anchored technical callouts) */}
       <group ref={turntableRef}>
@@ -1007,8 +1016,14 @@ export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
             />
           </Canvas>
 
-          <div className="showcase-hint">
-            Showroom Mode: Slow Clockwise Spin • Drag to Orbit • Scroll to Zoom • Click any port label to highlight
+          <div className={`showcase-hint ${activeCallout ? 'active' : ''}`}>
+            {activeCallout ? (
+              <>
+                <strong>{activeCallout.label}:</strong> {activeCallout.detail}
+              </>
+            ) : (
+              'Showroom Mode: Slow Clockwise Spin • Drag to Orbit • Scroll to Zoom • Click any port label to highlight'
+            )}
           </div>
         </div>
 
@@ -1029,11 +1044,6 @@ export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
               </button>
             ))}
           </div>
-          {activeCallout && (
-            <div className="showcase-active-bar">
-              <strong>{activeCallout.label}:</strong> {activeCallout.detail}
-            </div>
-          )}
         </footer>
       </div>
     </div>
