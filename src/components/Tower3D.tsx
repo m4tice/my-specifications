@@ -76,7 +76,7 @@ const CameraRig: React.FC<CameraRigProps> = ({ preset, presetVersion }) => {
       enableDamping
       dampingFactor={0.08}
       minDistance={2.2}
-      maxDistance={12}
+      maxDistance={26}
       onStart={() => {
         animating.current = false;
       }}
@@ -170,6 +170,89 @@ const MotherboardModel: React.FC<MotherboardModelProps> = ({ selected }) => {
 
 useGLTF.preload('./models/motherboard.glb');
 
+interface PsuModelProps {
+  selected: boolean;
+}
+
+const PsuModel: React.FC<PsuModelProps> = ({ selected }) => {
+  const { scene } = useGLTF('./models/psu.glb');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+
+  return (
+    <group>
+      <primitive object={cloned} />
+      {selected && (
+        <mesh>
+          <boxGeometry args={[1.64, 0.90, 1.54]} />
+          <meshBasicMaterial color="#ef4444" wireframe transparent opacity={0.45} />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+useGLTF.preload('./models/psu.glb');
+
+interface GpuModelProps {
+  selected: boolean;
+}
+
+const GpuModel: React.FC<GpuModelProps> = ({ selected }) => {
+  const { scene } = useGLTF('./models/gpu.glb');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+
+  return (
+    <group>
+      <primitive object={cloned} />
+      {selected && (
+        <mesh>
+          <boxGeometry args={[3.42, 0.54, 1.44]} />
+          <meshBasicMaterial color="#84cc16" wireframe transparent opacity={0.45} />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+useGLTF.preload('./models/gpu.glb');
+
+interface CaseModelProps {
+  selected: boolean;
+}
+
+const CaseChassisModel: React.FC<CaseModelProps> = ({ selected }) => {
+  const { scene } = useGLTF('./models/case.glb');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+
+  return (
+    <group>
+      <primitive object={cloned} />
+      {selected && (
+        <mesh>
+          <boxGeometry args={[4.52, 4.74, 2.20]} />
+          <meshBasicMaterial color="#94a3b8" wireframe transparent opacity={0.35} />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+const CaseGlassModel: React.FC = () => {
+  const { scene } = useGLTF('./models/case_glass.glb');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  return <primitive object={cloned} />;
+};
+
+const CaseRightModel: React.FC = () => {
+  const { scene } = useGLTF('./models/case_right.glb');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  return <primitive object={cloned} />;
+};
+
+useGLTF.preload('./models/case.glb');
+useGLTF.preload('./models/case_glass.glb');
+useGLTF.preload('./models/case_right.glb');
+
 interface TowerSceneProps {
   selectedId: ComponentId;
   onSelect: (id: ComponentId) => void;
@@ -197,8 +280,6 @@ const TowerScene: React.FC<TowerSceneProps> = ({
   const highlight = (id: ComponentId, base: string) =>
     selectedId === id ? COMPONENTS[id].accentColor : base;
 
-  const emissiveIntensity = (id: ComponentId) => (selectedId === id ? 0.35 : 0.04);
-
   return (
     <group>
       {/* Studio PBR Lighting & Procedural Reflection Environment (100% offline) */}
@@ -214,72 +295,46 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
       {/* Floor blueprint grid */}
       <gridHelper
-        args={[14, 28, isDark ? '#1e3a5f' : '#cbd5e1', isDark ? '#0f2038' : '#e2e8f0']}
+        args={[26, 52, isDark ? '#1e3a5f' : '#cbd5e1', isDark ? '#0f2038' : '#e2e8f0']}
         position={[0, -2.4, 0]}
       />
 
-      {/* FRACTAL DESIGN NORTH CHALK WHITE TG CHASSIS (4.47 L x 4.69 H x 2.15 W) */}
+      {/* FRACTAL DESIGN NORTH CHALK WHITE TG CLEAR (Blender GLB — 447 x 215 x 469 mm) */}
       <group
+        position={[0, 0, -e * 0.8]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('case');
         }}
       >
-        {/* Bottom base */}
-        <RoundedBox args={[4.47, 0.14, 2.15]} radius={0.03} position={[0, -2.27, 0]}>
-          <meshStandardMaterial color="#e8edf2" roughness={0.45} metalness={0.15} />
-        </RoundedBox>
-        {/* Top mesh panel */}
-        <RoundedBox args={[4.47, 0.12, 2.15]} radius={0.03} position={[0, 2.28, 0]}>
-          <meshStandardMaterial color="#e8edf2" roughness={0.45} metalness={0.15} />
-        </RoundedBox>
-        {/* Rear frame */}
-        <RoundedBox args={[0.12, 4.5, 2.15]} radius={0.02} position={[-2.18, 0, 0]}>
-          <meshStandardMaterial color="#dce3ec" roughness={0.5} metalness={0.2} />
-        </RoundedBox>
-        {/* Motherboard tray (offset slightly toward rear-right Z = -0.78) */}
-        <mesh position={[-0.1, 0.2, -0.78]}>
-          <boxGeometry args={[3.9, 4.2, 0.06]} />
-          <meshStandardMaterial color="#d4dce6" roughness={0.6} metalness={0.25} />
-        </mesh>
-        {/* PSU Shroud Basement */}
-        <mesh position={[-0.3, -1.48, 0.08]}>
-          <boxGeometry args={[3.7, 0.06, 1.85]} />
-          <meshStandardMaterial color="#e2e8f0" roughness={0.5} metalness={0.2} />
-        </mesh>
-        {/* Iconic Fractal North Oak Wooden Front Slats */}
-        <group position={[2.22, 0, 0]}>
-          {[-0.84, -0.63, -0.42, -0.21, 0, 0.21, 0.42, 0.63, 0.84].map((zOff, idx) => (
-            <RoundedBox
-              key={idx}
-              args={[0.14, 4.35, 0.11]}
-              radius={0.02}
-              position={[0, 0, zOff]}
-            >
-              <meshStandardMaterial color="#b07d4f" roughness={0.72} metalness={0.05} />
+        <Suspense
+          fallback={
+            <RoundedBox args={[4.47, 4.69, 2.15]} radius={0.03}>
+              <meshStandardMaterial color="#e8edf2" wireframe transparent opacity={0.35} />
             </RoundedBox>
-          ))}
-        </group>
+          }
+        >
+          <CaseChassisModel selected={selectedId === 'case'} />
 
-        {/* Tempered Glass Side Panel (Toggleable, explodes forward) */}
-        {showGlass && (
-          <mesh position={[0, 0, 1.07 + e * 1.4]}>
-            <boxGeometry args={[4.3, 4.35, 0.04]} />
-            <meshPhysicalMaterial
-              color="#dbeafe"
-              transparent
-              opacity={0.14}
-              roughness={0.08}
-              metalness={0.1}
-              depthWrite={false}
-            />
-          </mesh>
-        )}
+          {/* Left Clear Tempered Glass Panel (Toggleable, explodes forward) */}
+          {showGlass && (
+            <group position={[0, 0, e * 5.55]}>
+              <CaseGlassModel />
+            </group>
+          )}
+
+          {/* Right Solid Chalk White Steel Panel (Toggleable, explodes backward to expose SHIFT PSU & cable channel) */}
+          {showGlass && (
+            <group position={[0, 0, -e * 3.8]}>
+              <CaseRightModel />
+            </group>
+          )}
+        </Suspense>
       </group>
 
       {/* 2x FRACTAL ASPECT 14 PWM FRONT INTAKE FANS */}
       <group
-        position={[1.88 + e * 0.7, 0.25, 0.05]}
+        position={[1.88 + e * 2.1, 0.25, 0.05 - e * 0.8]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('fans');
@@ -306,7 +361,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
       {/* MSI MAG X870E TOMAHAWK WIFI MOTHERBOARD (Blender GLB — 243.84 x 304.8 mm) */}
       <group
-        position={[-0.38, 0.36, -0.66 + e * 0.15]}
+        position={[-0.38, 0.36, -0.66 + e * 1.65]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('motherboard');
@@ -331,7 +386,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
       {/* AMD RYZEN 7 9850X3D (Socket AM5 — aligned to motherboard AM5 at local +0.06, +0.62) */}
       <group
-        position={[-0.32, 0.98, -0.59 + e * 0.45]}
+        position={[-0.32, 0.98 + e * 0.55, -0.59 + e * 2.65]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('cpu');
@@ -355,7 +410,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
       {/* SAMSUNG 970 EVO PLUS 1TB NVME (in M2_1 under Shield Frozr 01.) */}
       <group
-        position={[-0.66, 0.27, -0.52 + e * 0.55]}
+        position={[-0.66 - e * 1.15, 0.27 + e * 0.15, -0.52 + e * 2.55]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('ssd');
@@ -378,7 +433,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
       {/* APACER AS2280P4 256GB NVME (in M2_4 under Shield Frozr 04.) */}
       <group
-        position={[-0.60, -0.74, -0.54 + e * 0.55]}
+        position={[-0.60 - e * 1.15, -0.74 - e * 0.35, -0.54 + e * 2.55]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('ssd2');
@@ -401,7 +456,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
       {/* CORSAIR VENGEANCE RGB DDR5 (2x16GB in DIMMA2 + DIMMB2) */}
       <group
-        position={[0.315, 0.92, -0.44 + e * 0.65]}
+        position={[0.315 + e * 1.45, 0.92 + e * 0.35, -0.44 + e * 2.55]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('ram');
@@ -436,7 +491,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
 
       {/* THERMALRIGHT PHANTOM SPIRIT 120 SE ARGB (1.25 x 1.10 x 1.54) */}
       <group
-        position={[-0.32, 0.98, 0.16 + e * 1.05]}
+        position={[-0.32, 0.98 + e * 1.25, 0.16 + e * 3.45]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('cooler');
@@ -478,67 +533,47 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         )}
       </group>
 
-      {/* MSI GEFORCE RTX 5070 TI GAMING TRIO OC (3.38 L x 0.50 H x 1.40 W — seated in PCI_E1) */}
+      {/* MSI GEFORCE RTX 5070 TI 16G GAMING TRIO OC (Blender GLB — 338 x 140 x 50 mm, seated in PCI_E1) */}
       <group
-        position={[-0.12, -0.18 - e * 0.25, 0.08 + e * 0.95]}
+        position={[-0.12 + e * 0.35, -0.18 - e * 1.35, 0.08 + e * 3.55]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('gpu');
         }}
       >
-        <RoundedBox args={[3.38, 0.5, 1.36]} radius={0.04}>
-          <meshStandardMaterial
-            color={selectedId === 'gpu' ? '#365314' : '#18181b'}
-            emissive={highlight('gpu', '#18181b')}
-            emissiveIntensity={emissiveIntensity('gpu')}
-            roughness={0.35}
-            metalness={0.65}
-          />
-        </RoundedBox>
-        {/* RGB Accent Strip on side of GPU */}
-        <mesh position={[0.2, 0.05, 0.69]}>
-          <boxGeometry args={[2.1, 0.06, 0.02]} />
-          <meshStandardMaterial color="#84cc16" emissive="#84cc16" emissiveIntensity={0.9} />
-        </mesh>
-        {/* Highlighted 16-pin 12V-2x6 Power Port */}
-        <mesh position={[0.38, 0.08, 0.69]}>
-          <boxGeometry args={[0.22, 0.14, 0.08]} />
-          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.85} />
-        </mesh>
-        {/* Anti-sag support pillar */}
-        <mesh position={[1.38, -0.68, 0.25]}>
-          <cylinderGeometry args={[0.04, 0.06, 0.88, 12]} />
-          <meshStandardMaterial color="#64748b" metalness={0.7} roughness={0.3} />
-        </mesh>
+        <Suspense
+          fallback={
+            <RoundedBox args={[3.38, 0.5, 1.4]} radius={0.04}>
+              <meshStandardMaterial color="#18181b" roughness={0.35} metalness={0.65} />
+            </RoundedBox>
+          }
+        >
+          <GpuModel selected={selectedId === 'gpu'} />
+        </Suspense>
         {showLabels && (
-          <Html position={[0.38, 0.42, 0.72]} center distanceFactor={9}>
+          <Html position={[-0.02, 0.42, 0.72]} center distanceFactor={9}>
             <div className="badge critical">RTX 5070 Ti • 12V-2x6</div>
           </Html>
         )}
       </group>
 
-      {/* CORSAIR RM750x SHIFT PSU (1.60 L x 0.86 H x 1.50 W) */}
+      {/* CORSAIR RM750x SHIFT PSU (Blender GLB — 160 x 150 x 86 mm, Side Type-5 Ports facing -Z) */}
       <group
-        position={[-1.18, -1.82 - e * 0.35, -0.05 - e * 0.75]}
+        position={[-1.18 - e * 1.4, -1.82 - e * 0.35, -0.05 - e * 2.9]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('psu');
         }}
       >
-        <RoundedBox args={[1.6, 0.86, 1.5]} radius={0.03}>
-          <meshStandardMaterial
-            color={selectedId === 'psu' ? '#7f1d1d' : '#18181b'}
-            emissive={highlight('psu', '#000000')}
-            emissiveIntensity={emissiveIntensity('psu')}
-            roughness={0.45}
-            metalness={0.4}
-          />
-        </RoundedBox>
-        {/* Signature SIDE-MOUNTED Type 5 Connector Bay (facing -Z rear side panel!) */}
-        <mesh position={[0.1, 0, -0.76]}>
-          <boxGeometry args={[1.15, 0.56, 0.05]} />
-          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.45} />
-        </mesh>
+        <Suspense
+          fallback={
+            <RoundedBox args={[1.6, 0.86, 1.5]} radius={0.03}>
+              <meshStandardMaterial color="#18181b" roughness={0.45} metalness={0.4} />
+            </RoundedBox>
+          }
+        >
+          <PsuModel selected={selectedId === 'psu'} />
+        </Suspense>
         {showLabels && (
           <Html position={[0, -0.62, -0.82]} center distanceFactor={9}>
             <div className="badge critical">RM750x SHIFT (Side Type-5 Ports)</div>
@@ -611,11 +646,11 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
           <div className="toolbar-group">
             <label className="slider-control">
               <Layers size={13} />
-              Explode
+              Explode ({Math.round(explode * 100)}%)
               <input
                 type="range"
                 min={0}
-                max={1}
+                max={1.5}
                 step={0.02}
                 value={explode}
                 onChange={(e) => setExplode(Number(e.target.value))}
