@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Layers,
+  ScanSearch,
   ShieldAlert,
 } from 'lucide-react';
 import {
@@ -18,6 +19,7 @@ import {
   WIRING_CONNECTIONS,
   WiringLayer,
 } from '../data/buildData';
+import { ComponentShowcaseModal } from './ComponentShowcaseModal';
 
 type CameraPresetId = 'full' | 'mobo' | 'gpu' | 'psu-shift' | 'top';
 
@@ -256,6 +258,7 @@ useGLTF.preload('./models/case_right.glb');
 interface TowerSceneProps {
   selectedId: ComponentId;
   onSelect: (id: ComponentId) => void;
+  onInspect: (id: ComponentId) => void;
   explode: number;
   showGlass: boolean;
   showLabels: boolean;
@@ -267,6 +270,7 @@ interface TowerSceneProps {
 const TowerScene: React.FC<TowerSceneProps> = ({
   selectedId,
   onSelect,
+  onInspect,
   explode,
   showGlass,
   showLabels,
@@ -306,6 +310,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           ev.stopPropagation();
           onSelect('case');
         }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('case');
+        }}
       >
         <Suspense
           fallback={
@@ -339,6 +347,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           ev.stopPropagation();
           onSelect('fans');
         }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('fans');
+        }}
       >
         <SpinningFan
           position={[0, 0.78, 0]}
@@ -366,6 +378,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           ev.stopPropagation();
           onSelect('motherboard');
         }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('motherboard');
+        }}
       >
         <Suspense
           fallback={
@@ -391,6 +407,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           ev.stopPropagation();
           onSelect('cpu');
         }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('cpu');
+        }}
       >
         <RoundedBox args={[0.40, 0.40, 0.05]} radius={0.015}>
           <meshStandardMaterial
@@ -415,6 +435,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           ev.stopPropagation();
           onSelect('ssd');
         }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('ssd');
+        }}
       >
         <RoundedBox args={[0.84, 0.21, 0.04]} radius={0.01}>
           <meshStandardMaterial
@@ -438,6 +462,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           ev.stopPropagation();
           onSelect('ssd2');
         }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('ssd2');
+        }}
       >
         <RoundedBox args={[0.84, 0.20, 0.04]} radius={0.01}>
           <meshStandardMaterial
@@ -460,6 +488,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('ram');
+        }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('ram');
         }}
       >
         {[0, 0.19].map((xOff, i) => (
@@ -495,6 +527,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('cooler');
+        }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('cooler');
         }}
       >
         {/* Dual Fin Towers */}
@@ -540,6 +576,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           ev.stopPropagation();
           onSelect('gpu');
         }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('gpu');
+        }}
       >
         <Suspense
           fallback={
@@ -563,6 +603,10 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('psu');
+        }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('psu');
         }}
       >
         <Suspense
@@ -605,6 +649,7 @@ interface Tower3DProps {
 
 export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
   const [selectedId, setSelectedId] = useState<ComponentId>('psu');
+  const [detailId, setDetailId] = useState<ComponentId | null>(null);
   const [preset, setPreset] = useState<CameraPreset>(CAMERA_PRESETS[0]);
   const [presetVersion, setPresetVersion] = useState<number>(0);
   const [explode, setExplode] = useState<number>(0);
@@ -716,16 +761,26 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
             <TowerScene
               selectedId={selectedId}
               onSelect={setSelectedId}
+              onInspect={setDetailId}
               explode={explode}
               showGlass={showGlass}
-              showLabels={showLabels}
+              showLabels={showLabels && !detailId}
               showWires={showWires}
               activeLayers={activeLayers}
               theme={theme}
             />
           </Canvas>
+          <button
+            type="button"
+            className="viewport-detail-btn"
+            onClick={() => setDetailId(selectedId)}
+            title={`Open 3D showroom detail for ${selectedComp.name}`}
+          >
+            <ScanSearch size={14} />
+            View Detail: {selectedComp.shortName}
+          </button>
           <div className="viewport-hint">
-            Left-drag: Orbit • Right-drag: Pan • Scroll: Zoom • Click any component to inspect • Tip: Try &quot;SHIFT PSU (Rear)&quot; to see side-mounted ports
+            Left-drag: Orbit • Right-drag: Pan • Scroll: Zoom • Click: Select • Double-click any 3D part: View Detail
           </div>
         </div>
       </section>
@@ -775,8 +830,16 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
             </div>
           )}
 
-          <div style={{ marginTop: 12, fontSize: 12 }}>
-            <a href={selectedComp.manualUrl} target="_blank" rel="noreferrer">
+          <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="detail-action-btn"
+              onClick={() => setDetailId(selectedId)}
+            >
+              <ScanSearch size={14} />
+              View Detail (3D Showroom)
+            </button>
+            <a href={selectedComp.manualUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
               {selectedComp.manualLabel}{' '}
               <ExternalLink size={12} style={{ verticalAlign: 'middle' }} />
             </a>
@@ -788,38 +851,50 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
           <div className="card-header" style={{ marginBottom: 8 }}>
             <div>
               <h3 className="card-title">Tower Components</h3>
-              <p className="card-subtitle">Click to highlight in 3D</p>
+              <p className="card-subtitle">Click to highlight or open 3D showroom detail</p>
             </div>
           </div>
           <div className="wire-list">
             {(Object.keys(COMPONENTS) as ComponentId[]).map((id) => {
               const comp = COMPONENTS[id];
               return (
-                <button
+                <div
                   key={id}
-                  type="button"
-                  className={`wire-item-btn ${selectedId === id ? 'selected' : ''}`}
-                  onClick={() => setSelectedId(id)}
+                  className={`wire-item-row ${selectedId === id ? 'selected' : ''}`}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                    <span className="dot" style={{ backgroundColor: comp.accentColor }} />
-                    <span>{comp.shortName}</span>
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 11,
-                      color: 'var(--text-muted)',
-                      fontFamily: 'var(--font-mono)',
-                    }}
+                  <button
+                    type="button"
+                    className="wire-item-main"
+                    onClick={() => setSelectedId(id)}
                   >
-                    {comp.category.split(' ')[0]}
-                  </span>
-                </button>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <span className="dot" style={{ backgroundColor: comp.accentColor }} />
+                      <span>{comp.shortName}</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="wire-item-detail-btn"
+                    onClick={() => {
+                      setSelectedId(id);
+                      setDetailId(id);
+                    }}
+                    title={`View ${comp.name} in 3D Showroom`}
+                  >
+                    <ScanSearch size={12} />
+                    View Detail
+                  </button>
+                </div>
               );
             })}
           </div>
         </div>
       </aside>
+
+      <ComponentShowcaseModal
+        componentId={detailId}
+        onClose={() => setDetailId(null)}
+      />
     </div>
   );
 };
