@@ -20,9 +20,13 @@ Exports:
 
 import math
 import os
+import sys
 
 import bpy
 import bmesh
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from brand_logos import stamp_brand_logo
 import numpy as np
 from mathutils import Vector
 
@@ -137,20 +141,9 @@ def make_ihs_texture():
     ink = np.array([0.07, 0.08, 0.09], dtype=np.float32)
     ink_light = np.array([0.11, 0.12, 0.14], dtype=np.float32)
 
-    # Top "AMD" wordmark + AMD arrow square logo
-    draw_text(base, "AMD", 300, 790, 14, 15, ink, spacing=1.3, bold=True)
-    # AMD corner arrow logo (right of AMD)
-    lx, ly, ls = 595, 682, 106
-    base[ly:ly + ls, lx:lx + ls, :3] = ink
-    # Cut interior L-shaped cavity for authentic AMD logo
-    base[ly + 28:ly + ls - 28, lx + 28:lx + ls - 28, :3] = 0.76
-    base[ly:ly + 42, lx:lx + 42, :3] = 0.76
-    # Diagonal inner notch
-    for d in range(28):
-        base[ly + 28 + d:ly + 32 + d, lx + 28 + d:lx + 44 + d, :3] = 0.76
-
-    # "RYZEN"
-    draw_text(base, "RYZEN", 275, 640, 13, 12, ink, spacing=1.8, bold=True)
+    # Official AMD wordmark + arrow logo (top) and RYZEN wordmark (below)
+    stamp_brand_logo(base, "logo_amd.png", cx=512, cy=735, max_w=465, max_h=120, color=ink)
+    stamp_brand_logo(base, "logo_ryzen.png", cx=512, cy=605, max_w=475, max_h=95, color=ink)
 
     # "AMD Ryzen 7 9850X3D"
     draw_text(base, "AMD Ryzen 7 9850X3D", 232, 505, 4.6, 5.4, ink, spacing=1.1, bold=True)
@@ -229,9 +222,9 @@ def make_lga_pads_texture():
             base[cy - 7:cy + 7, cx - 14:cx + 14, :3] = smd_cap
             base[cy - 7:cy + 7, cx - 8:cx + 8, :3] = smd_body
 
-    # Orientation gold triangle at bottom-left corner
+    # Orientation gold triangle at top-left corner (-X, +Z), matching front Pin-1 indicator
     for i in range(42):
-        base[24 + i:26 + i, 24:24 + (42 - i), :3] = gold_hi
+        base[res - 26 - i:res - 24 - i, 24:24 + (42 - i), :3] = gold_hi
 
     img = bpy.data.images.new("CPU_LGA1718_Pads", width=res, height=res, alpha=True)
     img.pixels.foreach_set(base.ravel())

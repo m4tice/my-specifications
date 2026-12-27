@@ -519,7 +519,7 @@ const ShowcaseModel: React.FC<{ componentId: ComponentId; showCasePanels: boolea
     case 'gpu':
       return <GltfAsset url="./models/gpu.glb" />;
     case 'psu':
-      return <GltfAsset url="./models/psu.glb" />;
+      return <GltfAsset url="./models/psu.glb?v=2" />;
     case 'case':
       return (
         <group>
@@ -531,19 +531,19 @@ const ShowcaseModel: React.FC<{ componentId: ComponentId; showCasePanels: boolea
     case 'cpu':
       return (
         <group scale={[2.8, 2.8, 2.8]} rotation={[-Math.PI / 2, 0, 0]}>
-          <GltfAsset url="./models/cpu.glb?v=4" />
+          <GltfAsset url="./models/cpu.glb?v=6" />
         </group>
       );
     case 'cooler':
       return (
         <group rotation={[-Math.PI / 2, 0, 0]}>
-          <GltfAsset url="./models/cooler.glb" />
+          <GltfAsset url="./models/cooler.glb?v=3" />
         </group>
       );
     case 'ram':
       return (
         <group scale={[1.35, 1.35, 1.35]} rotation={[-Math.PI / 2, 0, 0]}>
-          <GltfAsset url="./models/ram.glb" />
+          <GltfAsset url="./models/ram.glb?v=4" />
         </group>
       );
     case 'ssd':

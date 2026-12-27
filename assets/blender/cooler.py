@@ -21,8 +21,12 @@ Exports:
 
 import math
 import os
+import sys
 
 import bpy
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from brand_logos import stamp_brand_logo
 import bmesh
 import numpy as np
 from mathutils import Euler, Matrix, Vector
@@ -97,23 +101,38 @@ def draw_text(img, text, x0, y0, sx, sy, color, spacing=1.6):
 
 
 def make_top_plate_texture():
-    """512x256 matte-black anodized aluminum top plate with THERMALRIGHT + TR square logo."""
-    w, h = 512, 256
+    """1024x512 matte-black anodized aluminum top plate with official TR logo + THERMALRIGHT wordmark."""
+    from brand_logos import load_logo_mask, resize_mask_bilinear
+
+    w, h = 1024, 512
     img = np.zeros((h, w, 4), dtype=np.float32)
     img[:, :, 0] = 0.045
     img[:, :, 1] = 0.047
     img[:, :, 2] = 0.052
     img[:, :, 3] = 1.0
 
-    white = np.array([0.88, 0.90, 0.92], dtype=np.float32)
-    # "THERMALRIGHT" text along lower side of plate
-    draw_text(img, "THERMALRIGHT", 118, 72, 3.6, 3.0, white, spacing=1.6)
+    # Top cover plate physical dimensions: 125 mm along U (8.192 px/mm) x 43 mm along V (11.907 px/mm)
+    px_per_mm_u = w / 125.0
+    px_per_mm_v = h / 43.0
+    white = np.array([0.88, 0.90, 0.92], dtype=np.float32)[None, None, :]
 
-    # Thermalright geometric 3-block TR logo centered above heatpipe row
-    # Left solid square + top-right bar + bottom-right square
-    img[186:232, 232:252, :3] = white
-    img[214:232, 258:284, :3] = white
-    img[186:208, 258:284, :3] = white
+    def stamp_mm(filename, cx, cy, width_mm, height_mm):
+        mask = load_logo_mask(filename)
+        out_w = max(1, int(round(width_mm * px_per_mm_u)))
+        out_h = max(1, int(round(height_mm * px_per_mm_v)))
+        resized = resize_mask_bilinear(mask, out_h, out_w)
+        x0 = max(0, min(w - out_w, int(round(cx - out_w * 0.5))))
+        y0 = max(0, min(h - out_h, int(round(cy - out_h * 0.5))))
+        a = resized[:, :, None]
+        img[y0:y0 + out_h, x0:x0 + out_w, :3] = (
+            img[y0:y0 + out_h, x0:x0 + out_w, :3] * (1.0 - a) + white * a
+        )
+
+    # Official geometric TR mark (1:1 square, 9 mm x 9 mm) centered above the 7 heatpipe tips
+    stamp_mm("logo_thermalright.png", cx=512, cy=418, width_mm=9.0, height_mm=9.0)
+
+    # Official THERMALRIGHT wordmark (~20:1 aspect, 102 mm x 5.2 mm) centered below the heatpipe row
+    stamp_mm("text_thermalright.png", cx=512, cy=105, width_mm=102.0, height_mm=5.2)
 
     tex = bpy.data.images.new("Cooler_TopPlate_Tex", width=w, height=h, alpha=True)
     tex.pixels.foreach_set(img.ravel())
@@ -342,8 +361,8 @@ def build_fin_towers(col, mat_alum, mat_top_black, mat_top_tex):
             if f.normal.y < -0.9:
                 f.material_index = 1
                 for loop in f.loops:
-                    # Map Z (-0.625..+0.625) to U (0..1), X (tx-0.215..tx+0.215) to V (0..1)
-                    u = (loop.vert.co.z + 0.625) / 1.25
+                    # Right-handed UV on -Y top plate: (-Z) x (+X) = -Y so THERMALRIGHT reads left-to-right!
+                    u = (0.625 - loop.vert.co.z) / 1.25
                     v = (loop.vert.co.x - (tx - 0.215)) / 0.43
                     loop[uv].uv = (u, v)
             else:

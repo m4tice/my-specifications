@@ -156,7 +156,7 @@ interface PsuModelProps {
 }
 
 const PsuModel: React.FC<PsuModelProps> = ({ selected }) => {
-  const { scene } = useGLTF('./models/psu.glb');
+  const { scene } = useGLTF('./models/psu.glb?v=2');
   const cloned = useMemo(() => scene.clone(true), [scene]);
 
   return (
@@ -172,7 +172,7 @@ const PsuModel: React.FC<PsuModelProps> = ({ selected }) => {
   );
 };
 
-useGLTF.preload('./models/psu.glb');
+useGLTF.preload('./models/psu.glb?v=2');
 
 interface GpuModelProps {
   selected: boolean;
@@ -290,7 +290,7 @@ interface CpuModelProps {
 }
 
 const CpuModel: React.FC<CpuModelProps> = ({ selected }) => {
-  const { scene } = useGLTF('./models/cpu.glb?v=4');
+  const { scene } = useGLTF('./models/cpu.glb?v=6');
   const cloned = useMemo(() => scene.clone(true), [scene]);
   return (
     <group>
@@ -310,7 +310,7 @@ interface RamModelProps {
 }
 
 const RamModel: React.FC<RamModelProps> = ({ selected }) => {
-  const { scene } = useGLTF('./models/ram.glb');
+  const { scene } = useGLTF('./models/ram.glb?v=4');
   const cloned = useMemo(() => scene.clone(true), [scene]);
   return (
     <group>
@@ -330,7 +330,7 @@ interface CoolerModelProps {
 }
 
 const CoolerModel: React.FC<CoolerModelProps> = ({ selected }) => {
-  const { scene } = useGLTF('./models/cooler.glb');
+  const { scene } = useGLTF('./models/cooler.glb?v=3');
   const cloned = useMemo(() => scene.clone(true), [scene]);
   return (
     <group>
@@ -345,9 +345,9 @@ const CoolerModel: React.FC<CoolerModelProps> = ({ selected }) => {
   );
 };
 
-useGLTF.preload('./models/cpu.glb?v=4');
-useGLTF.preload('./models/ram.glb');
-useGLTF.preload('./models/cooler.glb');
+useGLTF.preload('./models/cpu.glb?v=6');
+useGLTF.preload('./models/ram.glb?v=4');
+useGLTF.preload('./models/cooler.glb?v=3');
 
 interface TowerSceneProps {
   selectedId: ComponentId;
