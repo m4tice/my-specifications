@@ -1,9 +1,9 @@
 {
 	"PCs": {
 		"TUAN": {
-			"CPU": "12th Gen Intel(R) Core(TM) i5-12400F (2.50 GHz) Socket V (LGA1700)",
+			"CPU": "AMD Ryzen 7 9850X3D (100-000001973, Socket AM5)",
 			"GPU": "NVIDIA MSI GeForce RTX 5070 Ti 16G GAMING TRIO OC 16GB GDDR7 (G507T-16GTC)",
-			"RAM": "Corsair Vengeance RGB Pro 32GB (2×16GB) DDR5-6000 CL36 CMH16GX5M1E6000Z36",
+			"RAM": "Corsair Vengeance RGB 32GB (2×16GB, 2× CMH16GX5M1E6000Z36) DDR5-6000 CL36",
 			"Storage_M2_1": "Samsung 970 EVO Plus NVMe SSD 1TB",
 			"Storage_M2_4": "Apacer AS2280P4 NVMe SSD 256GB",
 			"Motherboard": "MSI MAG X870E TOMAHAWK WIFI",
@@ -14,6 +14,7 @@
 			"Monitor_2": "BenQ RD280U 28 inch 4K 60Hz"
 		},
 		"SpareParts": {
+			"CPU": "12th Gen Intel(R) Core(TM) i5-12400F (2.50 GHz) Socket V (LGA1700)",
 			"GPU": "ZOTAC NVIDIA GeForce RTX 3060 12GB",
 			"Case": "KENOO ESPORT MCK 100 Black",
 			"Cooling": "JONSBO CR-1000 EVO Black RGB",
@@ -24,7 +25,7 @@
 		"FUTURE_UPGRADE": {
 			"CPU": {
 				"priority": "A",
-				"status": "Pending",
+				"status": "Completed (Upgraded to AMD Ryzen 7 9850X3D)",
 				"options": {
 					"1": {
 						"name": "AMD Ryzen 7 9800X3D",

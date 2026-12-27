@@ -116,7 +116,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     shortName: 'Ryzen 7 9850X3D',
     category: 'Processor (AM5)',
     specFromJson: tuanSpecs.CPU,
-    statusNote: 'Target upgrade CPU (replaces LGA1700 i5-12400F listed in specs.json)',
+    statusNote: 'OEM/Tray OPN: 100-000001973 • Granite Ridge (Zen 5) 3D V-Cache',
     dimensionsMm: '40 × 40 mm (Socket AM5 LGA1718)',
     powerDraw: '120 W TDP',
     accentColor: '#f97316',

@@ -16,9 +16,13 @@ Built directly against the official 6-sided studio photos & installed Fractal No
 
 import math
 import os
+import sys
 import bpy
 import bmesh
 from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from brand_logos import make_brand_decal_material, add_brand_decal_quad
 
 REPO_ROOT = r"D:\workspace\02_PYTHON\my-specifications"
 EXPORT_GLB = os.path.join(REPO_ROOT, "public", "models", "psu.glb")
@@ -163,36 +167,22 @@ def add_text_mesh(col, name, text, size, location, rotation, mat, extrude=0.0012
     return obj
 
 
+_CORSAIR_DECAL_MAT = None
+
+
 def add_corsair_sail(col, name, scale, location, rotation, mat, depth=0.002):
-    """Build Corsair's recognizable 3-sail geometric emblem as a crisp 3D mesh in XY plane."""
-    mesh = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-
-    # 3 curved/angled triangular sails (left small, middle tall, right medium)
-    sails = [
-        [(-0.46, -0.35), (-0.18, -0.35), (-0.10, 0.24), (-0.34, 0.10)],
-        [(-0.14, -0.40), (0.16, -0.40), (0.24, 0.48), (-0.04, 0.28)],
-        [(0.20, -0.38), (0.48, -0.32), (0.44, 0.30), (0.24, 0.16)],
-    ]
-    for pts in sails:
-        v_back = [bm.verts.new((px * scale, py * scale, -depth * 0.5)) for px, py in pts]
-        v_front = [bm.verts.new((px * scale, py * scale, depth * 0.5)) for px, py in pts]
-        bm.faces.new(v_back[::-1])
-        bm.faces.new(v_front)
-        n = len(pts)
-        for i in range(n):
-            ni = (i + 1) % n
-            bm.faces.new([v_back[i], v_back[ni], v_front[ni], v_front[i]])
-
-    bm.normal_update()
-    bm.to_mesh(mesh)
-    bm.free()
-    obj = bpy.data.objects.new(name, mesh)
-    obj.location = location
-    obj.rotation_euler = rotation
-    obj.data.materials.append(mat)
-    col.objects.link(obj)
-    return obj
+    """Place the official Corsair Sails emblem as a crisp alpha-blended PBR decal quad."""
+    global _CORSAIR_DECAL_MAT
+    if _CORSAIR_DECAL_MAT is None or _CORSAIR_DECAL_MAT.name not in bpy.data.materials:
+        _CORSAIR_DECAL_MAT, _ = make_brand_decal_material(
+            "Corsair_Sail_Brand_Decal",
+            "logo_corsair.png",
+            color=(0.92, 0.93, 0.95),
+            tex_size=512,
+            metallic=0.10,
+            roughness=0.35,
+        )
+    return add_brand_decal_quad(col, name, scale * 1.15, location, rotation, _CORSAIR_DECAL_MAT)
 
 
 def add_hex_screw(col, name, location, rotation, mats, radius=0.024, silver=False):

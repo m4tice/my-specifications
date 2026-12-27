@@ -1,9 +1,11 @@
 import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Html, Lightformer, Line, OrbitControls, RoundedBox, useGLTF } from '@react-three/drei';
+import { Environment, Html, Lightformer, OrbitControls, RoundedBox, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import {
   AlertTriangle,
+  ArrowRight,
+  Cable,
   Camera,
   ExternalLink,
   Eye,
@@ -11,6 +13,7 @@ import {
   Layers,
   ScanSearch,
   ShieldAlert,
+  X,
 } from 'lucide-react';
 import {
   COMPONENTS,
@@ -19,6 +22,7 @@ import {
   WIRING_CONNECTIONS,
   WiringLayer,
 } from '../data/buildData';
+import { CableHarness3D } from './CableHarness3D';
 import { ComponentShowcaseModal } from './ComponentShowcaseModal';
 
 type CameraPresetId = 'full' | 'mobo' | 'gpu' | 'psu-shift' | 'top';
@@ -86,68 +90,43 @@ const CameraRig: React.FC<CameraRigProps> = ({ preset, presetVersion }) => {
   );
 };
 
-interface SpinningFanProps {
+const NOOP_RAYCAST: THREE.Object3D['raycast'] = () => {};
+
+interface Aspect14FanModelProps {
   position: [number, number, number];
   rotation?: [number, number, number];
-  radius?: number;
-  color?: string;
-  rgbRing?: boolean;
+  selected?: boolean;
 }
 
-const SpinningFan: React.FC<SpinningFanProps> = ({
+const Aspect14FanModel: React.FC<Aspect14FanModelProps> = ({
   position,
   rotation = [0, 0, 0],
-  radius = 0.56,
-  color = '#1e293b',
-  rgbRing = false,
+  selected = false,
 }) => {
-  const bladesRef = useRef<THREE.Group>(null);
+  const { scene } = useGLTF('./models/fans.glb');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const rotor = useMemo(() => cloned.getObjectByName('Aspect14_Rotor'), [cloned]);
+
   useFrame((_, delta) => {
-    if (bladesRef.current) {
-      bladesRef.current.rotation.z -= delta * 2.8;
+    if (rotor) {
+      rotor.rotation.x -= delta * 2.8;
     }
   });
 
   return (
     <group position={position} rotation={rotation}>
-      <mesh>
-        <torusGeometry args={[radius, 0.06, 12, 32]} />
-        <meshStandardMaterial
-          color={rgbRing ? '#06b6d4' : color}
-          emissive={rgbRing ? '#06b6d4' : '#000000'}
-          emissiveIntensity={rgbRing ? 0.55 : 0}
-          roughness={0.4}
-          metalness={0.2}
-        />
-      </mesh>
-      <group ref={bladesRef}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[radius * 0.24, radius * 0.24, 0.08, 16]} />
-          <meshStandardMaterial color="#334155" roughness={0.4} />
+      <primitive object={cloned} />
+      {selected && (
+        <mesh raycast={NOOP_RAYCAST}>
+          <boxGeometry args={[0.28, 1.44, 1.44]} />
+          <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.45} />
         </mesh>
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <mesh
-            key={i}
-            rotation={[0, 0, (i * Math.PI * 2) / 7]}
-            position={[
-              Math.cos((i * Math.PI * 2) / 7) * radius * 0.52,
-              Math.sin((i * Math.PI * 2) / 7) * radius * 0.52,
-              0,
-            ]}
-          >
-            <boxGeometry args={[radius * 0.55, 0.11, 0.025]} />
-            <meshStandardMaterial
-              color={rgbRing ? '#67e8f9' : '#475569'}
-              transparent={rgbRing}
-              opacity={rgbRing ? 0.85 : 1}
-              roughness={0.35}
-            />
-          </mesh>
-        ))}
-      </group>
+      )}
     </group>
   );
 };
+
+useGLTF.preload('./models/fans.glb');
 
 interface MotherboardModelProps {
   selected: boolean;
@@ -161,7 +140,7 @@ const MotherboardModel: React.FC<MotherboardModelProps> = ({ selected }) => {
     <group>
       <primitive object={cloned} />
       {selected && (
-        <mesh position={[0, 0, 0.01]}>
+        <mesh position={[0, 0, 0.01]} raycast={NOOP_RAYCAST}>
           <boxGeometry args={[2.46, 3.07, 0.025]} />
           <meshBasicMaterial color="#10b981" wireframe transparent opacity={0.45} />
         </mesh>
@@ -177,14 +156,14 @@ interface PsuModelProps {
 }
 
 const PsuModel: React.FC<PsuModelProps> = ({ selected }) => {
-  const { scene } = useGLTF('./models/psu.glb');
+  const { scene } = useGLTF('./models/psu.glb?v=2');
   const cloned = useMemo(() => scene.clone(true), [scene]);
 
   return (
     <group>
       <primitive object={cloned} />
       {selected && (
-        <mesh>
+        <mesh raycast={NOOP_RAYCAST}>
           <boxGeometry args={[1.64, 0.90, 1.54]} />
           <meshBasicMaterial color="#ef4444" wireframe transparent opacity={0.45} />
         </mesh>
@@ -193,7 +172,7 @@ const PsuModel: React.FC<PsuModelProps> = ({ selected }) => {
   );
 };
 
-useGLTF.preload('./models/psu.glb');
+useGLTF.preload('./models/psu.glb?v=2');
 
 interface GpuModelProps {
   selected: boolean;
@@ -207,7 +186,7 @@ const GpuModel: React.FC<GpuModelProps> = ({ selected }) => {
     <group>
       <primitive object={cloned} />
       {selected && (
-        <mesh>
+        <mesh raycast={NOOP_RAYCAST}>
           <boxGeometry args={[3.42, 0.54, 1.44]} />
           <meshBasicMaterial color="#84cc16" wireframe transparent opacity={0.45} />
         </mesh>
@@ -220,17 +199,59 @@ useGLTF.preload('./models/gpu.glb');
 
 interface CaseModelProps {
   selected: boolean;
+  transparentCase: boolean;
 }
 
-const CaseChassisModel: React.FC<CaseModelProps> = ({ selected }) => {
+const CaseChassisModel: React.FC<CaseModelProps> = ({ selected, transparentCase }) => {
   const { scene } = useGLTF('./models/case.glb');
   const cloned = useMemo(() => scene.clone(true), [scene]);
+
+  const origMaterials = useMemo(() => {
+    const map = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+    cloned.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        map.set(mesh, mesh.material);
+      }
+    });
+    return map;
+  }, [cloned]);
+
+  const ghostMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#94a3b8',
+        transparent: true,
+        opacity: 0.13,
+        roughness: 0.35,
+        metalness: 0.1,
+        depthWrite: false,
+      }),
+    []
+  );
+
+  React.useEffect(() => {
+    origMaterials.forEach((origMat, mesh) => {
+      // Keep top-front I/O ports (USB-A, USB-C, Power Button, Audio Jacks) 100% solid & clickable!
+      if (transparentCase && !mesh.name.startsWith('Case_IO_')) {
+        mesh.material = ghostMat;
+        mesh.raycast = NOOP_RAYCAST;
+      } else {
+        mesh.material = origMat;
+        mesh.raycast = THREE.Mesh.prototype.raycast;
+      }
+    });
+  }, [transparentCase, origMaterials, ghostMat]);
+
+  React.useEffect(() => {
+    return () => ghostMat.dispose();
+  }, [ghostMat]);
 
   return (
     <group>
       <primitive object={cloned} />
       {selected && (
-        <mesh>
+        <mesh raycast={NOOP_RAYCAST}>
           <boxGeometry args={[4.52, 4.74, 2.20]} />
           <meshBasicMaterial color="#94a3b8" wireframe transparent opacity={0.35} />
         </mesh>
@@ -241,7 +262,16 @@ const CaseChassisModel: React.FC<CaseModelProps> = ({ selected }) => {
 
 const CaseGlassModel: React.FC = () => {
   const { scene } = useGLTF('./models/case_glass.glb');
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const cloned = useMemo(() => {
+    const c = scene.clone(true);
+    // Let pointer clicks pass straight through the clear glass window to internal parts & cables
+    c.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        obj.raycast = NOOP_RAYCAST;
+      }
+    });
+    return c;
+  }, [scene]);
   return <primitive object={cloned} />;
 };
 
@@ -255,12 +285,79 @@ useGLTF.preload('./models/case.glb');
 useGLTF.preload('./models/case_glass.glb');
 useGLTF.preload('./models/case_right.glb');
 
+interface CpuModelProps {
+  selected: boolean;
+}
+
+const CpuModel: React.FC<CpuModelProps> = ({ selected }) => {
+  const { scene } = useGLTF('./models/cpu.glb?v=6');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  return (
+    <group>
+      <primitive object={cloned} />
+      {selected && (
+        <mesh raycast={NOOP_RAYCAST}>
+          <boxGeometry args={[0.44, 0.44, 0.08]} />
+          <meshBasicMaterial color="#f97316" wireframe transparent opacity={0.55} />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+interface RamModelProps {
+  selected: boolean;
+}
+
+const RamModel: React.FC<RamModelProps> = ({ selected }) => {
+  const { scene } = useGLTF('./models/ram.glb?v=4');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  return (
+    <group>
+      <primitive object={cloned} />
+      {selected && (
+        <mesh raycast={NOOP_RAYCAST}>
+          <boxGeometry args={[0.30, 1.42, 0.48]} />
+          <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.45} />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+interface CoolerModelProps {
+  selected: boolean;
+}
+
+const CoolerModel: React.FC<CoolerModelProps> = ({ selected }) => {
+  const { scene } = useGLTF('./models/cooler.glb?v=3');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  return (
+    <group>
+      <primitive object={cloned} />
+      {selected && (
+        <mesh position={[0.12, 0, 0]} raycast={NOOP_RAYCAST}>
+          <boxGeometry args={[1.42, 1.30, 1.58]} />
+          <meshBasicMaterial color="#06b6d4" wireframe transparent opacity={0.38} />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+useGLTF.preload('./models/cpu.glb?v=6');
+useGLTF.preload('./models/ram.glb?v=4');
+useGLTF.preload('./models/cooler.glb?v=3');
+
 interface TowerSceneProps {
   selectedId: ComponentId;
+  selectedWireId: string | null;
   onSelect: (id: ComponentId) => void;
+  onSelectWire: (wireId: string) => void;
   onInspect: (id: ComponentId) => void;
   explode: number;
   showGlass: boolean;
+  transparentCase: boolean;
   showLabels: boolean;
   showWires: boolean;
   activeLayers: Record<WiringLayer, boolean>;
@@ -269,10 +366,13 @@ interface TowerSceneProps {
 
 const TowerScene: React.FC<TowerSceneProps> = ({
   selectedId,
+  selectedWireId,
   onSelect,
+  onSelectWire,
   onInspect,
   explode,
   showGlass,
+  transparentCase,
   showLabels,
   showWires,
   activeLayers,
@@ -281,8 +381,20 @@ const TowerScene: React.FC<TowerSceneProps> = ({
   const e = explode;
   const isDark = theme === 'dark';
 
+  const activeWire = useMemo(
+    () => (selectedWireId ? WIRING_CONNECTIONS.find((w) => w.id === selectedWireId) ?? null : null),
+    [selectedWireId]
+  );
+
+  const isPartSelected = (id: ComponentId) => {
+    if (activeWire) {
+      return activeWire.from.componentId === id || activeWire.to.componentId === id;
+    }
+    return selectedId === id;
+  };
+
   const highlight = (id: ComponentId, base: string) =>
-    selectedId === id ? COMPONENTS[id].accentColor : base;
+    isPartSelected(id) ? COMPONENTS[id].accentColor : base;
 
   return (
     <group>
@@ -322,17 +434,20 @@ const TowerScene: React.FC<TowerSceneProps> = ({
             </RoundedBox>
           }
         >
-          <CaseChassisModel selected={selectedId === 'case'} />
+          <CaseChassisModel
+            selected={isPartSelected('case')}
+            transparentCase={transparentCase}
+          />
 
-          {/* Left Clear Tempered Glass Panel (Toggleable, explodes forward) */}
-          {showGlass && (
+          {/* Left Clear Tempered Glass Panel (hidden in Transparent Case X-Ray mode) */}
+          {showGlass && !transparentCase && (
             <group position={[0, 0, e * 5.55]}>
               <CaseGlassModel />
             </group>
           )}
 
-          {/* Right Solid Chalk White Steel Panel (Toggleable, explodes backward to expose SHIFT PSU & cable channel) */}
-          {showGlass && (
+          {/* Right Solid Chalk White Steel Panel (hidden in Transparent Case X-Ray mode) */}
+          {showGlass && !transparentCase && (
             <group position={[0, 0, -e * 3.8]}>
               <CaseRightModel />
             </group>
@@ -352,20 +467,12 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           onInspect('fans');
         }}
       >
-        <SpinningFan
-          position={[0, 0.78, 0]}
-          rotation={[0, Math.PI / 2, 0]}
-          radius={0.62}
-          color={highlight('fans', '#334155')}
-        />
-        <SpinningFan
-          position={[0, -0.68, 0]}
-          rotation={[0, Math.PI / 2, 0]}
-          radius={0.62}
-          color={highlight('fans', '#334155')}
-        />
+        <Suspense fallback={null}>
+          <Aspect14FanModel position={[0, 0.73, 0]} selected={isPartSelected('fans')} />
+          <Aspect14FanModel position={[0, -0.73, 0]} selected={isPartSelected('fans')} />
+        </Suspense>
         {showLabels && (
-          <Html position={[0.1, 1.55, 0]} center distanceFactor={9}>
+          <Html position={[0.1, 1.62, 0]} center distanceFactor={9}>
             <div className="badge standard">2× Aspect 14 PWM</div>
           </Html>
         )}
@@ -390,7 +497,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
             </RoundedBox>
           }
         >
-          <MotherboardModel selected={selectedId === 'motherboard'} />
+          <MotherboardModel selected={isPartSelected('motherboard')} />
         </Suspense>
 
         {showLabels && (
@@ -400,7 +507,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         )}
       </group>
 
-      {/* AMD RYZEN 7 9850X3D (Socket AM5 — aligned to motherboard AM5 at local +0.06, +0.62) */}
+      {/* AMD RYZEN 7 9850X3D (Blender GLB — 40 x 40 mm Socket AM5) */}
       <group
         position={[-0.32, 0.98 + e * 0.55, -0.59 + e * 2.65]}
         onClick={(ev) => {
@@ -412,15 +519,15 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           onInspect('cpu');
         }}
       >
-        <RoundedBox args={[0.40, 0.40, 0.05]} radius={0.015}>
-          <meshStandardMaterial
-            color={highlight('cpu', '#cbd5e1')}
-            emissive="#f97316"
-            emissiveIntensity={selectedId === 'cpu' ? 0.55 : 0.12}
-            metalness={0.7}
-            roughness={0.25}
-          />
-        </RoundedBox>
+        <Suspense
+          fallback={
+            <RoundedBox args={[0.40, 0.40, 0.05]} radius={0.015}>
+              <meshStandardMaterial color="#cbd5e1" metalness={0.7} roughness={0.25} />
+            </RoundedBox>
+          }
+        >
+          <CpuModel selected={isPartSelected('cpu')} />
+        </Suspense>
         {showLabels && e > 0.15 && (
           <Html position={[0, 0.36, 0.1]} center distanceFactor={9}>
             <div className="badge caution">Ryzen 7 9850X3D (AM5)</div>
@@ -482,9 +589,9 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         )}
       </group>
 
-      {/* CORSAIR VENGEANCE RGB DDR5 (2x16GB in DIMMA2 + DIMMB2) */}
+      {/* CORSAIR VENGEANCE RGB DDR5 (Blender GLB — 2x16GB CMH16GX5M1E6000Z36 in DIMMA2 + DIMMB2) */}
       <group
-        position={[0.315 + e * 1.45, 0.92 + e * 0.35, -0.44 + e * 2.55]}
+        position={[0.41 + e * 1.45, 0.92 + e * 0.35, -0.44 + e * 2.55]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('ram');
@@ -494,36 +601,25 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           onInspect('ram');
         }}
       >
-        {[0, 0.19].map((xOff, i) => (
-          <group key={i} position={[xOff, 0, 0]}>
-            <RoundedBox args={[0.075, 1.34, 0.38]} radius={0.01}>
-              <meshStandardMaterial
-                color={selectedId === 'ram' ? '#0284c7' : '#1e293b'}
-                roughness={0.35}
-                metalness={0.5}
-              />
+        <Suspense
+          fallback={
+            <RoundedBox args={[0.26, 1.38, 0.45]} radius={0.01}>
+              <meshStandardMaterial color="#1e293b" roughness={0.35} metalness={0.5} />
             </RoundedBox>
-            {/* Top RGB lightbar */}
-            <mesh position={[0, 0, 0.2]}>
-              <boxGeometry args={[0.06, 1.3, 0.04]} />
-              <meshStandardMaterial
-                color="#38bdf8"
-                emissive="#38bdf8"
-                emissiveIntensity={0.85}
-              />
-            </mesh>
-          </group>
-        ))}
+          }
+        >
+          <RamModel selected={isPartSelected('ram')} />
+        </Suspense>
         {showLabels && (
-          <Html position={[0.1, 0.88, 0.25]} center distanceFactor={9}>
+          <Html position={[0, 0.88, 0.25]} center distanceFactor={9}>
             <div className="badge standard">32GB DDR5 (A2/B2)</div>
           </Html>
         )}
       </group>
 
-      {/* THERMALRIGHT PHANTOM SPIRIT 120 SE ARGB (1.25 x 1.10 x 1.54) */}
+      {/* THERMALRIGHT PHANTOM SPIRIT 120 SE ARGB (Blender GLB — 135 x 125 x 154 mm) */}
       <group
-        position={[-0.32, 0.98 + e * 1.25, 0.16 + e * 3.45]}
+        position={[-0.32, 0.98 + e * 1.25, 0.18 + e * 3.45]}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect('cooler');
@@ -533,35 +629,15 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           onInspect('cooler');
         }}
       >
-        {/* Dual Fin Towers */}
-        <RoundedBox args={[0.42, 1.24, 1.36]} radius={0.03} position={[-0.32, 0, 0]}>
-          <meshStandardMaterial
-            color={highlight('cooler', '#94a3b8')}
-            metalness={0.78}
-            roughness={0.28}
-          />
-        </RoundedBox>
-        <RoundedBox args={[0.42, 1.24, 1.36]} radius={0.03} position={[0.32, 0, 0]}>
-          <meshStandardMaterial
-            color={highlight('cooler', '#94a3b8')}
-            metalness={0.78}
-            roughness={0.28}
-          />
-        </RoundedBox>
-        {/* Front ARGB Fan (shifted slightly +Y for 45mm RAM clearance) */}
-        <SpinningFan
-          position={[0.62, 0.08, 0]}
-          rotation={[0, Math.PI / 2, 0]}
-          radius={0.54}
-          rgbRing
-        />
-        {/* Middle ARGB Fan */}
-        <SpinningFan
-          position={[0, 0, 0]}
-          rotation={[0, Math.PI / 2, 0]}
-          radius={0.54}
-          rgbRing
-        />
+        <Suspense
+          fallback={
+            <RoundedBox args={[1.25, 1.24, 1.54]} radius={0.03}>
+              <meshStandardMaterial color="#94a3b8" metalness={0.78} roughness={0.28} />
+            </RoundedBox>
+          }
+        >
+          <CoolerModel selected={isPartSelected('cooler')} />
+        </Suspense>
         {showLabels && (
           <Html position={[0, 0.92, 0.45]} center distanceFactor={9}>
             <div className="badge standard">Phantom Spirit 120 SE</div>
@@ -588,7 +664,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
             </RoundedBox>
           }
         >
-          <GpuModel selected={selectedId === 'gpu'} />
+          <GpuModel selected={isPartSelected('gpu')} />
         </Suspense>
         {showLabels && (
           <Html position={[-0.02, 0.42, 0.72]} center distanceFactor={9}>
@@ -616,7 +692,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
             </RoundedBox>
           }
         >
-          <PsuModel selected={selectedId === 'psu'} />
+          <PsuModel selected={isPartSelected('psu')} />
         </Suspense>
         {showLabels && (
           <Html position={[0, -0.62, -0.82]} center distanceFactor={9}>
@@ -625,20 +701,17 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         )}
       </group>
 
-      {/* 3D COLOR-CODED WIRING ROUTES */}
-      {showWires &&
-        e < 0.35 &&
-        WIRING_CONNECTIONS.filter((w) => activeLayers[w.layer]).map((w) => (
-          <Line
-            key={w.id}
-            points={w.points3d}
-            color={LAYER_META[w.layer].color}
-            lineWidth={w.criticality === 'critical' ? 3 : 2}
-            dashed={w.criticality !== 'critical'}
-            dashSize={0.12}
-            gapSize={0.06}
+      {/* 3D CABLE HARNESS (Blender Master Assembly Harness; hidden on Explode) */}
+      {showWires && e <= 0.02 && (
+        <Suspense fallback={null}>
+          <CableHarness3D
+            activeLayers={activeLayers}
+            selectedId={selectedId}
+            selectedWireId={selectedWireId}
+            onSelectWire={onSelectWire}
           />
-        ))}
+        </Suspense>
+      )}
     </group>
   );
 };
@@ -649,11 +722,13 @@ interface Tower3DProps {
 
 export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
   const [selectedId, setSelectedId] = useState<ComponentId>('psu');
+  const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<ComponentId | null>(null);
   const [preset, setPreset] = useState<CameraPreset>(CAMERA_PRESETS[0]);
   const [presetVersion, setPresetVersion] = useState<number>(0);
   const [explode, setExplode] = useState<number>(0);
   const [showGlass, setShowGlass] = useState<boolean>(true);
+  const [transparentCase, setTransparentCase] = useState<boolean>(false);
   const [showLabels, setShowLabels] = useState<boolean>(true);
   const [showWires, setShowWires] = useState<boolean>(true);
   const [activeLayers, setActiveLayers] = useState<Record<WiringLayer, boolean>>({
@@ -663,12 +738,24 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
     'front-panel': true,
   });
 
+  const handleSelectComponent = (id: ComponentId) => {
+    setSelectedId(id);
+    setSelectedWireId(null);
+  };
+
+  const handleSelectWire = (wireId: string) => {
+    setSelectedWireId((prev) => (prev === wireId ? null : wireId));
+  };
+
   const selectPreset = (p: CameraPreset) => {
     setPreset(p);
     setPresetVersion((v) => v + 1);
   };
 
   const selectedComp = COMPONENTS[selectedId];
+  const selectedWire = selectedWireId
+    ? WIRING_CONNECTIONS.find((w) => w.id === selectedWireId) ?? null
+    : null;
 
   return (
     <div className="workspace">
@@ -709,6 +796,16 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
             >
               {showGlass ? <Eye size={12} /> : <EyeOff size={12} />}
               Glass
+            </button>
+
+            <button
+              type="button"
+              className={`chip ${transparentCase ? 'active' : ''}`}
+              onClick={() => setTransparentCase((t) => !t)}
+              title="Make the case cover transparent to inspect cable routing while keeping Front I/O & Fans visible"
+            >
+              {transparentCase ? <Eye size={12} /> : <EyeOff size={12} />}
+              Transparent Case
             </button>
 
             <button
@@ -760,10 +857,13 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
             <CameraRig preset={preset} presetVersion={presetVersion} />
             <TowerScene
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              selectedWireId={selectedWireId}
+              onSelect={handleSelectComponent}
+              onSelectWire={handleSelectWire}
               onInspect={setDetailId}
               explode={explode}
               showGlass={showGlass}
+              transparentCase={transparentCase}
               showLabels={showLabels && !detailId}
               showWires={showWires}
               activeLayers={activeLayers}
@@ -787,6 +887,79 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
 
       {/* RIGHT INSPECTOR PANEL */}
       <aside className="inspector-panel">
+        {selectedWire && (
+          <div className="card" style={{ borderColor: LAYER_META[selectedWire.layer].color }}>
+            <div className="card-header">
+              <div>
+                <h2 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Cable size={15} style={{ color: LAYER_META[selectedWire.layer].color }} />
+                  {selectedWire.label}
+                </h2>
+                <p className="card-subtitle">
+                  {LAYER_META[selectedWire.layer].label} • {selectedWire.voltage}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setSelectedWireId(null)}
+                title="Close cable details"
+              >
+                <X size={12} />
+              </button>
+            </div>
+
+            <div className="kv-list" style={{ marginBottom: 10 }}>
+              <div className="kv-row">
+                <span className="kv-label">From Component</span>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => handleSelectComponent(selectedWire.from.componentId)}
+                >
+                  {COMPONENTS[selectedWire.from.componentId].shortName}
+                </button>
+              </div>
+              <div className="kv-row">
+                <span className="kv-label">From Port</span>
+                <span className="kv-value">{selectedWire.from.port}</span>
+              </div>
+              <div className="kv-row" style={{ justifyContent: 'center', opacity: 0.65 }}>
+                <ArrowRight size={13} />
+              </div>
+              <div className="kv-row">
+                <span className="kv-label">To Component</span>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => handleSelectComponent(selectedWire.to.componentId)}
+                >
+                  {COMPONENTS[selectedWire.to.componentId].shortName}
+                </button>
+              </div>
+              <div className="kv-row">
+                <span className="kv-label">To Port</span>
+                <span className="kv-value">{selectedWire.to.port}</span>
+              </div>
+              <div className="kv-row">
+                <span className="kv-label">Cable Type</span>
+                <span className="kv-value">{selectedWire.cableType}</span>
+              </div>
+            </div>
+
+            <div className="callout info" style={{ marginTop: 0, marginBottom: 8 }}>
+              <div>{selectedWire.instructions}</div>
+            </div>
+
+            {selectedWire.doNotDo && (
+              <div className="callout danger" style={{ marginTop: 0 }}>
+                <ShieldAlert size={15} />
+                <div>{selectedWire.doNotDo}</div>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="card">
           <div className="card-header">
             <div>
@@ -865,7 +1038,7 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
                   <button
                     type="button"
                     className="wire-item-main"
-                    onClick={() => setSelectedId(id)}
+                    onClick={() => handleSelectComponent(id)}
                   >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                       <span className="dot" style={{ backgroundColor: comp.accentColor }} />
@@ -876,7 +1049,7 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
                     type="button"
                     className="wire-item-detail-btn"
                     onClick={() => {
-                      setSelectedId(id);
+                      handleSelectComponent(id);
                       setDetailId(id);
                     }}
                     title={`View ${comp.name} in 3D Showroom`}
