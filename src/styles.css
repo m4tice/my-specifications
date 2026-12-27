@@ -862,8 +862,26 @@ a:hover {
   font-size: 12px;
 }
 
-/* Technical Illustration Leader-Line Callout Label (matches reference image) */
+/* Technical Illustration Leader-Line Callout Label (projected 3D->2D overlay) */
+.showcase-callout-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.tech-callout-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  pointer-events: none;
+  visibility: hidden;
+}
+
 .tech-callout {
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   padding: 0 2px 3px;

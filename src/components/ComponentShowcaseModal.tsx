@@ -3,7 +3,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   ContactShadows,
   Environment,
-  Html,
   Lightformer,
   Line,
   OrbitControls,
@@ -270,110 +269,112 @@ const SHOWCASE_CONFIGS: Record<ComponentId, ShowcaseConfig> = {
     ],
   },
   cpu: {
-    cameraPos: [2.2, 1.8, 2.4],
-    turntableY: -0.55,
+    cameraPos: [2.75, 2.25, 3.05],
+    turntableY: -0.32,
     turntableRadius: 1.25,
+    studioTheme: 'neutral',
     callouts: [
       {
         id: 'ihs',
         label: 'OCTOPUS-CUTOUT IHS',
         detail: 'Nickel-Plated Copper Heatspreader • 120W TDP',
-        anchor: [0.0, 0.14, 0.0],
-        elbow: [-0.92, 0.82, 0.45],
+        anchor: [0.0, 0.065, 0.0],
+        elbow: [-0.95, 0.72, 0.25],
         align: 'left',
       },
       {
         id: 'vcache',
         label: '2ND-GEN 3D V-CACHE',
         detail: '8 Cores / 16 Threads • 96MB L3 Cache • Zen 5',
-        anchor: [0.35, 0.12, -0.22],
-        elbow: [1.18, 0.78, -0.42],
+        anchor: [0.28, 0.065, -0.18],
+        elbow: [1.02, 0.56, -0.45],
         align: 'right',
       },
       {
         id: 'lga1718',
         label: 'SOCKET AM5 (LGA1718)',
         detail: '1718 Gold Contact Pads • 28× PCIe 5.0 Lanes',
-        anchor: [0.42, -0.08, 0.42],
-        elbow: [1.15, -0.42, 0.92],
+        anchor: [0.36, -0.055, 0.36],
+        elbow: [1.02, -0.34, 0.65],
         align: 'right',
       },
       {
         id: 'smd',
         label: 'DECOUPLING SMD ARRAYS',
         detail: 'Top-Side Capacitors in IHS Cutouts',
-        anchor: [-0.46, 0.06, 0.35],
-        elbow: [-1.18, -0.28, 0.85],
+        anchor: [-0.46, 0.02, 0.26],
+        elbow: [-1.02, -0.26, 0.58],
         align: 'left',
       },
     ],
   },
   cooler: {
-    cameraPos: [3.1, 2.1, 3.3],
-    turntableY: -1.05,
+    cameraPos: [3.85, 2.45, 4.15],
+    turntableY: -0.92,
     turntableRadius: 1.65,
+    studioTheme: 'neutral',
     callouts: [
       {
         id: 'towers',
         label: 'DUAL ALUMINUM FIN TOWERS',
         detail: '154 mm Height • 16 mm Case Clearance',
-        anchor: [-0.36, 0.62, 0.0],
-        elbow: [-1.35, 1.25, 0.45],
+        anchor: [-0.34, 0.68, 0.0],
+        elbow: [-1.05, 1.05, 0.32],
         align: 'left',
       },
       {
         id: 'heatpipes',
         label: '7× 6MM AGHP HEATPIPES',
         detail: '4th-Gen Anti-Gravity Copper Pipes',
-        anchor: [0.0, -0.58, 0.0],
-        elbow: [-1.15, -0.82, 0.75],
+        anchor: [0.0, -0.62, 0.0],
+        elbow: [-0.95, -0.78, 0.45],
         align: 'left',
       },
       {
         id: 'argb-fans',
         label: '2× TL-C12B-S V2 ARGB FANS',
         detail: '120 mm PWM (CPU_FAN1) + 5V 3-Pin ARGB',
-        anchor: [0.68, 0.12, 0.15],
-        elbow: [1.55, 0.72, 0.68],
+        anchor: [0.76, 0.16, 0.12],
+        elbow: [1.22, 0.62, 0.48],
         align: 'right',
       },
       {
         id: 'ram-offset',
         label: 'RAM CLEARANCE OFFSET',
         detail: 'Front Fan Shifts +8 mm for 45 mm DDR5',
-        anchor: [0.68, -0.45, 0.35],
-        elbow: [1.55, -0.68, 0.88],
+        anchor: [0.76, -0.44, 0.28],
+        elbow: [1.22, -0.62, 0.56],
         align: 'right',
       },
     ],
   },
   ram: {
-    cameraPos: [2.4, 1.6, 2.8],
-    turntableY: -0.95,
+    cameraPos: [3.15, 2.05, 3.55],
+    turntableY: -0.52,
     turntableRadius: 1.35,
     callouts: [
       {
         id: 'rgb-bar',
         label: '10-ZONE RGB LIGHTBAR',
         detail: 'Individually Addressable Panoramic LEDs',
-        anchor: [0.12, 0.68, 0.28],
-        elbow: [1.05, 1.15, 0.65],
+        anchor: [0.12, 0.29, 0.25],
+        elbow: [0.78, 0.78, 0.45],
         align: 'right',
       },
       {
         id: 'heatsink',
         label: 'ALUMINUM HEATSPREADER',
-        detail: '45 mm Tall • 32GB (2×16GB) DDR5-6000 CL30',
-        anchor: [-0.14, 0.12, 0.08],
-        elbow: [-1.12, 0.55, 0.65],
+        detail: '45 mm Tall • 32GB (2× CMH16GX5M1E6000Z36) DDR5-6000 CL36',
+        anchor: [-0.14, 0.04, 0.08],
+        elbow: [-0.88, 0.48, 0.45],
         align: 'left',
       },
       {
         id: 'pins-288',
         label: '288-PIN DDR5 EDGE',
         detail: 'Install in DIMMA2 + DIMMB2 (AMD EXPO)',
-        anchor: [0.02, -0.65, -0.22],
-        elbow: [-0.95, -0.82, -0.78],
+        anchor: [0.02, -0.29, -0.22],
+        elbow: [-0.78, -0.48, -0.52],
         align: 'left',
       },
     ],
@@ -449,24 +450,24 @@ const SHOWCASE_CONFIGS: Record<ComponentId, ShowcaseConfig> = {
     ],
   },
   fans: {
-    cameraPos: [2.6, 1.7, 3.2],
-    turntableY: -1.18,
-    turntableRadius: 1.55,
+    cameraPos: [3.25, 2.05, 4.15],
+    turntableY: -1.55,
+    turntableRadius: 1.65,
     callouts: [
       {
         id: 'blades',
         label: '7× AERODYNAMIC BLADES',
         detail: 'Aspect 14 PWM • 500–1700 RPM Rifle Bearing',
-        anchor: [0.0, 0.72, 0.14],
-        elbow: [-1.18, 1.25, 0.58],
+        anchor: [0.0, 0.73, 0.12],
+        elbow: [-1.05, 1.25, 0.42],
         align: 'left',
       },
       {
         id: 'frame-140',
         label: '140 × 140 × 25 MM FRAME',
         detail: 'Pre-Installed Dual Front Intake Pair',
-        anchor: [0.68, -0.68, 0.12],
-        elbow: [1.48, -0.88, 0.62],
+        anchor: [0.68, -0.73, 0.12],
+        elbow: [1.22, -0.92, 0.45],
         align: 'right',
       },
       {
@@ -474,7 +475,7 @@ const SHOWCASE_CONFIGS: Record<ComponentId, ShowcaseConfig> = {
         label: '4-PIN PWM DAISY-CHAIN',
         detail: 'Connects to SYS_FAN1 Header on Motherboard',
         anchor: [0.68, 0.25, -0.05],
-        elbow: [1.52, 0.62, -0.45],
+        elbow: [1.25, 0.58, -0.35],
         align: 'right',
       },
     ],
@@ -490,54 +491,20 @@ const GltfAsset: React.FC<{ url: string }> = ({ url }) => {
   return <primitive object={cloned} />;
 };
 
-const ShowcaseFanUnit: React.FC<{ position?: [number, number, number]; radius?: number; rgb?: boolean }> = ({
+const ShowcaseAspect14Fan: React.FC<{ position?: [number, number, number] }> = ({
   position = [0, 0, 0],
-  radius = 0.64,
-  rgb = false,
 }) => {
-  const bladesRef = useRef<THREE.Group>(null);
+  const { scene } = useGLTF('./models/fans.glb');
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const rotor = useMemo(() => cloned.getObjectByName('Aspect14_Rotor'), [cloned]);
+
   useFrame((_, delta) => {
-    if (bladesRef.current) bladesRef.current.rotation.z -= delta * 2.2;
+    if (rotor) rotor.rotation.x -= delta * 2.2;
   });
+
   return (
-    <group position={position}>
-      {/* Outer 140mm / 120mm square frame */}
-      <RoundedBox args={[radius * 2.15, radius * 2.15, 0.22]} radius={0.05}>
-        <meshStandardMaterial color="#1e293b" roughness={0.45} metalness={0.2} />
-      </RoundedBox>
-      <mesh>
-        <torusGeometry args={[radius * 0.92, 0.065, 16, 40]} />
-        <meshStandardMaterial
-          color={rgb ? '#06b6d4' : '#334155'}
-          emissive={rgb ? '#06b6d4' : '#000000'}
-          emissiveIntensity={rgb ? 0.5 : 0}
-          roughness={0.35}
-          metalness={0.3}
-        />
-      </mesh>
-      <group ref={bladesRef}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[radius * 0.26, radius * 0.26, 0.16, 24]} />
-          <meshStandardMaterial color="#0f172a" roughness={0.35} metalness={0.4} />
-        </mesh>
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-          const a = (i * Math.PI * 2) / 7;
-          return (
-            <mesh
-              key={i}
-              rotation={[0.25, 0, a]}
-              position={[Math.cos(a) * radius * 0.54, Math.sin(a) * radius * 0.54, 0]}
-            >
-              <boxGeometry args={[radius * 0.58, 0.14, 0.03]} />
-              <meshStandardMaterial
-                color={rgb ? '#67e8f9' : '#475569'}
-                roughness={0.35}
-                metalness={0.15}
-              />
-            </mesh>
-          );
-        })}
-      </group>
+    <group position={position} rotation={[0, -Math.PI / 2, 0]}>
+      <primitive object={cloned} />
     </group>
   );
 };
@@ -563,85 +530,20 @@ const ShowcaseModel: React.FC<{ componentId: ComponentId; showCasePanels: boolea
       );
     case 'cpu':
       return (
-        <group>
-          {/* Green AM5 substrate PCB */}
-          <RoundedBox args={[1.15, 0.08, 1.15]} radius={0.02} position={[0, -0.02, 0]}>
-            <meshStandardMaterial color="#15803d" roughness={0.45} metalness={0.25} />
-          </RoundedBox>
-          {/* Gold bottom pad plate */}
-          <mesh position={[0, -0.068, 0]}>
-            <boxGeometry args={[1.08, 0.015, 1.08]} />
-            <meshStandardMaterial color="#eab308" roughness={0.28} metalness={0.88} />
-          </mesh>
-          {/* AM5 Octopus-cutout Nickel IHS */}
-          <RoundedBox args={[0.92, 0.14, 0.92]} radius={0.03} position={[0, 0.08, 0]}>
-            <meshStandardMaterial color="#cbd5e1" roughness={0.22} metalness={0.82} />
-          </RoundedBox>
-          {/* SMD capacitor clusters along perimeter */}
-          {[-0.46, 0.46].map((x) =>
-            [-0.25, 0.25].map((z) => (
-              <mesh key={`${x}-${z}`} position={[x, 0.04, z]}>
-                <boxGeometry args={[0.07, 0.04, 0.16]} />
-                <meshStandardMaterial color="#92400e" roughness={0.5} metalness={0.4} />
-              </mesh>
-            ))
-          )}
+        <group scale={[2.8, 2.8, 2.8]} rotation={[-Math.PI / 2, 0, 0]}>
+          <GltfAsset url="./models/cpu.glb?v=4" />
         </group>
       );
     case 'cooler':
       return (
-        <group>
-          {/* Copper Coldplate & 7x Heatpipes */}
-          <RoundedBox args={[0.48, 0.10, 0.48]} radius={0.02} position={[0, -0.62, 0]}>
-            <meshStandardMaterial color="#b45309" roughness={0.25} metalness={0.88} />
-          </RoundedBox>
-          {[-0.24, -0.16, -0.08, 0, 0.08, 0.16, 0.24].map((zOff, i) => (
-            <mesh key={i} position={[0, -0.35, zOff]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.028, 0.028, 0.78, 12]} />
-              <meshStandardMaterial color="#d97706" roughness={0.28} metalness={0.85} />
-            </mesh>
-          ))}
-          {/* Dual Fin Towers */}
-          <RoundedBox args={[0.44, 1.32, 1.26]} radius={0.03} position={[-0.36, 0.08, 0]}>
-            <meshStandardMaterial color="#94a3b8" roughness={0.28} metalness={0.78} />
-          </RoundedBox>
-          <RoundedBox args={[0.44, 1.32, 1.26]} radius={0.03} position={[0.36, 0.08, 0]}>
-            <meshStandardMaterial color="#94a3b8" roughness={0.28} metalness={0.78} />
-          </RoundedBox>
-          {/* Middle & Front ARGB 120mm Fans */}
-          <group position={[0, 0.08, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <ShowcaseFanUnit radius={0.54} rgb />
-          </group>
-          <group position={[0.69, 0.16, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <ShowcaseFanUnit radius={0.54} rgb />
-          </group>
+        <group rotation={[-Math.PI / 2, 0, 0]}>
+          <GltfAsset url="./models/cooler.glb" />
         </group>
       );
     case 'ram':
       return (
-        <group>
-          {[-0.16, 0.16].map((xOff, idx) => (
-            <group key={idx} position={[xOff, 0, 0]}>
-              <RoundedBox args={[0.10, 1.42, 0.44]} radius={0.015}>
-                <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.58} />
-              </RoundedBox>
-              {/* Gold 288-pin edge */}
-              <mesh position={[0, -0.73, 0]}>
-                <boxGeometry args={[0.04, 0.08, 0.40]} />
-                <meshStandardMaterial color="#eab308" roughness={0.25} metalness={0.9} />
-              </mesh>
-              {/* Panoramic RGB Lightbar */}
-              <mesh position={[0, 0.72, 0]}>
-                <boxGeometry args={[0.09, 0.08, 0.42]} />
-                <meshStandardMaterial
-                  color="#38bdf8"
-                  emissive="#38bdf8"
-                  emissiveIntensity={0.85}
-                  roughness={0.2}
-                />
-              </mesh>
-            </group>
-          ))}
+        <group scale={[1.35, 1.35, 1.35]} rotation={[-Math.PI / 2, 0, 0]}>
+          <GltfAsset url="./models/ram.glb" />
         </group>
       );
     case 'ssd':
@@ -679,28 +581,26 @@ const ShowcaseModel: React.FC<{ componentId: ComponentId; showCasePanels: boolea
     case 'fans':
       return (
         <group>
-          <ShowcaseFanUnit position={[0, 0.76, 0]} radius={0.64} />
-          <ShowcaseFanUnit position={[0, -0.76, 0]} radius={0.64} />
+          <ShowcaseAspect14Fan position={[0, 0.73, 0]} />
+          <ShowcaseAspect14Fan position={[0, -0.73, 0]} />
         </group>
       );
   }
 };
 
 /* -------------------------------------------------------------------------- */
-/* Technical Illustration Leader-Line Callout                                 */
+/* Technical Illustration Leader-Line Callout (3D Anchor + Leader Line)       */
 /* -------------------------------------------------------------------------- */
 interface TechnicalCalloutProps {
   callout: PortCallout;
   active: boolean;
   dimmed: boolean;
-  onSelect: () => void;
 }
 
 const TechnicalCallout: React.FC<TechnicalCalloutProps> = ({
   callout,
   active,
   dimmed,
-  onSelect,
 }) => {
   const pulseRef = useRef<THREE.Mesh>(null);
   const ink = active ? '#0284c7' : '#0f172a';
@@ -736,28 +636,6 @@ const TechnicalCallout: React.FC<TechnicalCalloutProps> = ({
         transparent={dimmed}
         opacity={dimmed ? 0.35 : 1}
       />
-
-      {/* Clean horizontal underline shelf + uppercase technical label */}
-      <Html
-        position={callout.elbow}
-        center={false}
-        zIndexRange={active ? [200, 150] : [100, 0]}
-        style={{ pointerEvents: 'auto' }}
-      >
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect();
-          }}
-          className={`tech-callout ${callout.align === 'left' ? 'align-left' : 'align-right'} ${
-            active ? 'active' : ''
-          } ${dimmed ? 'dimmed' : ''}`}
-        >
-          <span className="tech-callout-title">{callout.label}</span>
-          <span className="tech-callout-detail">{callout.detail}</span>
-        </button>
-      </Html>
     </group>
   );
 };
@@ -772,7 +650,7 @@ interface ShowroomStageProps {
   showCallouts: boolean;
   showCasePanels: boolean;
   activeCalloutId: string | null;
-  onSelectCallout: (id: string) => void;
+  labelRefs: React.MutableRefObject<Record<string, HTMLDivElement | null>>;
   resetCounter: number;
 }
 
@@ -783,17 +661,18 @@ const ShowroomStage: React.FC<ShowroomStageProps> = ({
   showCallouts,
   showCasePanels,
   activeCalloutId,
-  onSelectCallout,
+  labelRefs,
   resetCounter,
 }) => {
   const turntableRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<any>(null);
   const userDragging = useRef(false);
-  const { camera, gl } = useThree();
+  const projVec = useMemo(() => new THREE.Vector3(), []);
+  const { camera, gl, size } = useThree();
   const isNeutral = config.studioTheme === 'neutral';
 
   useEffect(() => {
-    gl.toneMappingExposure = isNeutral ? 1.0 : 1.35;
+    gl.toneMappingExposure = isNeutral ? 0.96 : 1.06;
   }, [gl, isNeutral]);
 
   useEffect(() => {
@@ -812,25 +691,48 @@ const ShowroomStage: React.FC<ShowroomStageProps> = ({
     if (spinning && !userDragging.current && turntableRef.current) {
       turntableRef.current.rotation.y -= delta * 0.28;
     }
+
+    // Project every 3D callout elbow directly into 2D viewport coordinates (immune to drei <Html> root-unmount races)
+    if (showCallouts && turntableRef.current) {
+      turntableRef.current.updateWorldMatrix(true, false);
+      const wm = turntableRef.current.matrixWorld;
+      for (const c of config.callouts) {
+        const el = labelRefs.current[c.id];
+        if (!el) continue;
+        projVec.set(c.elbow[0], c.elbow[1], c.elbow[2]).applyMatrix4(wm).project(camera);
+        if (projVec.z > 1) {
+          el.style.visibility = 'hidden';
+          continue;
+        }
+        const x = (projVec.x * 0.5 + 0.5) * size.width;
+        const y = (-projVec.y * 0.5 + 0.5) * size.height;
+        el.style.visibility = 'visible';
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        el.style.zIndex =
+          activeCalloutId === c.id
+            ? '200'
+            : String(Math.max(20, Math.round((1 - projVec.z) * 100)));
+      }
+    }
   });
 
   return (
     <>
-      <color attach="background" args={[isNeutral ? '#e2e8f0' : '#f8fafc']} />
+      <color attach="background" args={[isNeutral ? '#e5eaf0' : '#edf2f7']} />
 
-      {/* Balanced 360-degree studio lighting: neutral contrast for Chalk White chassis, high-key softbox for dark PCBs */}
-      <hemisphereLight args={['#ffffff', isNeutral ? '#94a3b8' : '#cbd5e1', isNeutral ? 0.95 : 1.65]} />
-      <ambientLight intensity={isNeutral ? 0.45 : 1.25} />
-      <directionalLight position={[5, 8, 7]} intensity={isNeutral ? 1.45 : 2.2} color="#ffffff" />
-      <directionalLight position={[-6, 3, 6]} intensity={isNeutral ? 0.65 : 1.55} color="#f1f5f9" />
-      <directionalLight position={[0, 5, -7]} intensity={isNeutral ? 0.85 : 1.45} color="#e2e8f0" />
-      <directionalLight position={[0, -4, 5]} intensity={isNeutral ? 0.35 : 0.75} color="#cbd5e1" />
-      <Environment resolution={256} environmentIntensity={isNeutral ? 0.85 : 1.6}>
-        <Lightformer form="rect" intensity={3.2} position={[0, 7, 2]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 12, 1]} color="#ffffff" />
-        <Lightformer form="rect" intensity={2.8} position={[5, 3, 7]} scale={[9, 7, 1]} color="#ffffff" />
-        <Lightformer form="rect" intensity={2.6} position={[-6, 2, 6]} scale={[9, 7, 1]} color="#f8fafc" />
-        <Lightformer form="rect" intensity={2.2} position={[0, 2, -8]} scale={[10, 7, 1]} color="#f1f5f9" />
-        <Lightformer form="ring" intensity={1.8} position={[0, -5, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[10, 10, 1]} color="#e2e8f0" />
+      {/* Balanced neutral studio lighting: preserves true colors on bright metals/white chassis while keeping dark PCBs legible */}
+      <hemisphereLight args={['#ffffff', isNeutral ? '#94a3b8' : '#b0bec5', isNeutral ? 0.78 : 0.95]} />
+      <ambientLight intensity={isNeutral ? 0.30 : 0.45} />
+      <directionalLight position={[5, 8, 7]} intensity={isNeutral ? 1.25 : 1.48} color="#ffffff" />
+      <directionalLight position={[-6, 3, 6]} intensity={isNeutral ? 0.50 : 0.68} color="#f1f5f9" />
+      <directionalLight position={[0, 5, -7]} intensity={isNeutral ? 0.65 : 0.85} color="#e2e8f0" />
+      <directionalLight position={[0, -4, 5]} intensity={isNeutral ? 0.22 : 0.35} color="#cbd5e1" />
+      <Environment resolution={256} environmentIntensity={isNeutral ? 0.75 : 0.95}>
+        <Lightformer form="rect" intensity={1.8} position={[0, 7, 2]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 12, 1]} color="#ffffff" />
+        <Lightformer form="rect" intensity={1.6} position={[5, 3, 7]} scale={[9, 7, 1]} color="#ffffff" />
+        <Lightformer form="rect" intensity={1.4} position={[-6, 2, 6]} scale={[9, 7, 1]} color="#f8fafc" />
+        <Lightformer form="rect" intensity={1.2} position={[0, 2, -8]} scale={[10, 7, 1]} color="#f1f5f9" />
+        <Lightformer form="ring" intensity={0.9} position={[0, -5, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[10, 10, 1]} color="#e2e8f0" />
       </Environment>
 
       {/* Barely-noticeable soft studio floor shadow cast by the spinning model */}
@@ -857,7 +759,6 @@ const ShowroomStage: React.FC<ShowroomStageProps> = ({
               callout={c}
               active={activeCalloutId === c.id}
               dimmed={activeCalloutId !== null && activeCalloutId !== c.id}
-              onSelect={() => onSelectCallout(c.id)}
             />
           ))}
       </group>
@@ -896,6 +797,7 @@ export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
   const [showCasePanels, setShowCasePanels] = useState(true);
   const [activeCalloutId, setActiveCalloutId] = useState<string | null>(null);
   const [resetCounter, setResetCounter] = useState(0);
+  const labelRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     setSpinning(true);
@@ -999,7 +901,7 @@ export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
             gl={{
               antialias: true,
               toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.35,
+              toneMappingExposure: 1.0,
             }}
           >
             <ShowroomStage
@@ -1009,12 +911,42 @@ export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
               showCallouts={showCallouts}
               showCasePanels={showCasePanels}
               activeCalloutId={activeCalloutId}
-              onSelectCallout={(id) =>
-                setActiveCalloutId((prev) => (prev === id ? null : id))
-              }
+              labelRefs={labelRefs}
               resetCounter={resetCounter}
             />
           </Canvas>
+
+          {showCallouts && (
+            <div className="showcase-callout-overlay">
+              {config.callouts.map((c) => {
+                const isActive = activeCalloutId === c.id;
+                const isDimmed = activeCalloutId !== null && !isActive;
+                return (
+                  <div
+                    key={c.id}
+                    ref={(el) => {
+                      labelRefs.current[c.id] = el;
+                    }}
+                    className="tech-callout-anchor"
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveCalloutId((prev) => (prev === c.id ? null : c.id));
+                      }}
+                      className={`tech-callout ${c.align === 'left' ? 'align-left' : 'align-right'} ${
+                        isActive ? 'active' : ''
+                      } ${isDimmed ? 'dimmed' : ''}`}
+                    >
+                      <span className="tech-callout-title">{c.label}</span>
+                      <span className="tech-callout-detail">{c.detail}</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           <div className={`showcase-hint ${activeCallout ? 'active' : ''}`}>
             {activeCallout ? (
