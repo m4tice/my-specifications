@@ -332,6 +332,63 @@ a:hover {
   pointer-events: none;
 }
 
+/* Minimal frosted-glass 3D scene callout tags */
+.scene-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: rgba(241, 245, 249, 0.92);
+  background: rgba(8, 13, 24, 0.64);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme='light'] .scene-tag {
+  color: rgba(15, 23, 42, 0.9);
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.scene-tag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #38bdf8;
+}
+
+.scene-tag.tone-cool::before {
+  background: #38bdf8;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.75);
+}
+
+.scene-tag.tone-warm::before {
+  background: #f59e0b;
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.75);
+}
+
+.scene-tag.tone-hot::before {
+  background: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.75);
+}
+
+.scene-tag.tone-neutral::before {
+  background: #94a3b8;
+}
+
 /* Inspector Sidebar */
 .inspector-panel {
   display: flex;

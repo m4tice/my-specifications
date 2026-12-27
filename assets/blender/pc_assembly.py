@@ -428,9 +428,9 @@ def build_assembly():
                 "leadOut": 0.10,
             },
             "via": [
-                (-0.62, -1.71, -0.96),
-                (1.44, -1.71, -0.96),   # Horizontal along PSU basement rear
-                (1.44, 0.80, -0.96),    # Straight UP through all 3 Fractal Velcro straps!
+                (-0.62, -1.71, -0.99),
+                (1.44, -1.71, -0.99),   # Outer rear plane (Z = -0.99) cleanly clears inner cables
+                (1.44, 0.80, -0.99),    # Straight UP through all 3 Fractal Velcro straps!
                 (1.08, 0.80, -0.92),    # Align with Upper Rubber Grommet
                 (1.08, 0.80, -0.36),    # Emerge cleanly through Upper Rubber Grommet
             ],
@@ -442,14 +442,14 @@ def build_assembly():
             "strandSpacing": 0.036,
         },
         "wire-gpu-12v2x6": {
-            # Front-most 8-pin PCIe/CPU port -> NO crossing with EPS!
+            # Front-most 8-pin PCIe/CPU port -> drops below ATX_18pin & rises on inner Z = -0.91 plane (ZERO clipping!)
             "start": {
                 "pos": (-0.77, -1.86, -0.794),
                 "normal": (0, 0, -1),
                 "longAxis": (0, 1, 0),
                 "plug": "Type5_8Pin",
                 "plugLength": 0.135,
-                "leadOut": 0.08,
+                "leadOut": 0.06,
             },
             "end": {
                 "pos": (-0.14, -0.065, 0.745),
@@ -460,14 +460,14 @@ def build_assembly():
                 "leadOut": 0.18,
             },
             "via": [
-                (-0.77, -1.86, -0.94),
-                (-0.14, -1.86, -0.94),
-                (-0.14, -1.36, -0.94),  # Cleanly behind shroud up to deck level
+                (-0.77, -1.96, -0.91),  # Drop cleanly below ATX_18pin row on inner Z = -0.91 plane
+                (-0.14, -1.96, -0.91),
+                (-0.14, -1.36, -0.91),  # Rise past wire-atx24 (Z = -0.99) with 8 mm physical Z clearance
                 (-0.14, -1.16, 0.62),   # Forward over PSU shroud deck
                 (-0.14, -0.82, 1.06),   # Clean vertical rise into GPU 12V-2x6 (35 mm straight bend clearance)
                 (-0.14, -0.065, 1.06),
             ],
-            "cornerRadius": 0.18,
+            "cornerRadius": 0.16,
             "comb": "Comb_8Pin",
             "combPositions": [0.82],
             "strands": 3,
@@ -475,14 +475,14 @@ def build_assembly():
             "strandSpacing": 0.028,
         },
         "wire-pcie-pwr1": {
-            # Rear-middle horizontal 8-pin -> straight up behind tray to bottom-edge PCIE_PWR1
+            # Rear-middle horizontal 8-pin -> straight UP above PSU first, then right to PCIE_PWR1 (ZERO crossing!)
             "start": {
                 "pos": (-1.39, -1.87, -0.794),
                 "normal": (0, 0, -1),
                 "longAxis": (1, 0, 0),
                 "plug": "Type5_8Pin",
                 "plugLength": 0.135,
-                "leadOut": 0.08,
+                "leadOut": 0.07,
             },
             "end": {
                 "pos": (-0.62, -1.09, -0.535),
@@ -493,9 +493,9 @@ def build_assembly():
                 "leadOut": 0.08,
             },
             "via": [
-                (-1.39, -1.87, -0.96),
-                (-0.62, -1.87, -0.96),
-                (-0.62, -1.32, -0.96),
+                (-1.39, -1.87, -0.95),
+                (-1.39, -1.32, -0.95),  # Rise straight UP clear of all PSU sockets first!
+                (-0.62, -1.32, -0.95),  # Travel right above PSU deck to PCIE_PWR1 X-column
                 (-0.62, -1.32, -0.38),
             ],
             "cornerRadius": 0.12,

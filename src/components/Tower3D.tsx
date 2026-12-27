@@ -13,6 +13,7 @@ import {
   Layers,
   ScanSearch,
   ShieldAlert,
+  Wind,
   X,
 } from 'lucide-react';
 import {
@@ -22,6 +23,7 @@ import {
   WIRING_CONNECTIONS,
   WiringLayer,
 } from '../data/buildData';
+import { Airflow3D } from './Airflow3D';
 import { CableHarness3D } from './CableHarness3D';
 import { ComponentShowcaseModal } from './ComponentShowcaseModal';
 
@@ -96,20 +98,27 @@ interface Aspect14FanModelProps {
   position: [number, number, number];
   rotation?: [number, number, number];
   selected?: boolean;
+  airflowActive?: boolean;
 }
 
 const Aspect14FanModel: React.FC<Aspect14FanModelProps> = ({
   position,
   rotation = [0, 0, 0],
   selected = false,
+  airflowActive = false,
 }) => {
   const { scene } = useGLTF('./models/fans.glb');
   const cloned = useMemo(() => scene.clone(true), [scene]);
   const rotor = useMemo(() => cloned.getObjectByName('Aspect14_Rotor'), [cloned]);
+  const speedRef = useRef(1.0);
 
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const targetSpeed = airflowActive ? 2.1 : 1.0;
+    speedRef.current += (targetSpeed - speedRef.current) * Math.min(1, dt * 4);
     if (rotor) {
-      rotor.rotation.x -= delta * 2.8;
+      // Blades pitched to scoop cool air from +X (front walnut mesh) into -X (case interior) on +X rotation
+      rotor.rotation.x += dt * speedRef.current;
     }
   });
 
@@ -153,11 +162,30 @@ useGLTF.preload('./models/motherboard.glb');
 
 interface PsuModelProps {
   selected: boolean;
+  airflowActive: boolean;
 }
 
-const PsuModel: React.FC<PsuModelProps> = ({ selected }) => {
+const PsuModel: React.FC<PsuModelProps> = ({ selected, airflowActive }) => {
   const { scene } = useGLTF('./models/psu.glb?v=2');
   const cloned = useMemo(() => scene.clone(true), [scene]);
+  const fanParts = useMemo(
+    () =>
+      ['PSU_Fan_Blades', 'PSU_Fan_Hub', 'PSU_Fan_Hub_Sail']
+        .map((n) => cloned.getObjectByName(n))
+        .filter((o): o is THREE.Object3D => Boolean(o)),
+    [cloned]
+  );
+  const speedRef = useRef(0.9);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const target = airflowActive ? 1.8 : 0.9;
+    speedRef.current += (target - speedRef.current) * Math.min(1, dt * 4);
+    for (const part of fanParts) {
+      // Bottom 140mm FDB blades pitched to pull floor air UP (-Y -> +Y) on -Y rotation
+      part.rotation.y -= dt * speedRef.current;
+    }
+  });
 
   return (
     <group>
@@ -176,11 +204,30 @@ useGLTF.preload('./models/psu.glb?v=2');
 
 interface GpuModelProps {
   selected: boolean;
+  airflowActive: boolean;
 }
 
-const GpuModel: React.FC<GpuModelProps> = ({ selected }) => {
-  const { scene } = useGLTF('./models/gpu.glb');
+const GpuModel: React.FC<GpuModelProps> = ({ selected, airflowActive }) => {
+  const { scene } = useGLTF('./models/gpu.glb?v=2');
   const cloned = useMemo(() => scene.clone(true), [scene]);
+  const rotors = useMemo(
+    () =>
+      ['GPU_Fan1_Rotor', 'GPU_Fan2_Rotor', 'GPU_Fan3_Rotor']
+        .map((n) => cloned.getObjectByName(n))
+        .filter((o): o is THREE.Object3D => Boolean(o)),
+    [cloned]
+  );
+  const speedRef = useRef(1.1);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const target = airflowActive ? 2.4 : 1.1;
+    speedRef.current += (target - speedRef.current) * Math.min(1, dt * 4);
+    for (const rotor of rotors) {
+      // MSI STORMFORCE blades pitched to pull cool air UP (-Y -> +Y) into heatsink & flow-through vent on -Y rotation
+      rotor.rotation.y -= dt * speedRef.current;
+    }
+  });
 
   return (
     <group>
@@ -195,7 +242,7 @@ const GpuModel: React.FC<GpuModelProps> = ({ selected }) => {
   );
 };
 
-useGLTF.preload('./models/gpu.glb');
+useGLTF.preload('./models/gpu.glb?v=2');
 
 interface CaseModelProps {
   selected: boolean;
@@ -327,11 +374,31 @@ const RamModel: React.FC<RamModelProps> = ({ selected }) => {
 
 interface CoolerModelProps {
   selected: boolean;
+  airflowActive: boolean;
 }
 
-const CoolerModel: React.FC<CoolerModelProps> = ({ selected }) => {
-  const { scene } = useGLTF('./models/cooler.glb?v=3');
+const CoolerModel: React.FC<CoolerModelProps> = ({ selected, airflowActive }) => {
+  const { scene } = useGLTF('./models/cooler.glb?v=4');
   const cloned = useMemo(() => scene.clone(true), [scene]);
+  const rotors = useMemo(
+    () =>
+      ['Fan_Front_ARGB_Blades', 'Fan_Middle_ARGB_Blades']
+        .map((n) => cloned.getObjectByName(n))
+        .filter((o): o is THREE.Object3D => Boolean(o)),
+    [cloned]
+  );
+  const speedRef = useRef(1.0);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const target = airflowActive ? 2.2 : 1.0;
+    speedRef.current += (target - speedRef.current) * Math.min(1, dt * 4);
+    for (const rotor of rotors) {
+      // TL-C12B-S V2 blades pitched to push air front-to-rear (+X -> -X) through both fin towers on +X rotation
+      rotor.rotation.x += dt * speedRef.current;
+    }
+  });
+
   return (
     <group>
       <primitive object={cloned} />
@@ -347,7 +414,7 @@ const CoolerModel: React.FC<CoolerModelProps> = ({ selected }) => {
 
 useGLTF.preload('./models/cpu.glb?v=6');
 useGLTF.preload('./models/ram.glb?v=4');
-useGLTF.preload('./models/cooler.glb?v=3');
+useGLTF.preload('./models/cooler.glb?v=4');
 
 interface TowerSceneProps {
   selectedId: ComponentId;
@@ -358,6 +425,7 @@ interface TowerSceneProps {
   explode: number;
   showGlass: boolean;
   transparentCase: boolean;
+  showAirflow: boolean;
   showLabels: boolean;
   showWires: boolean;
   activeLayers: Record<WiringLayer, boolean>;
@@ -373,6 +441,7 @@ const TowerScene: React.FC<TowerSceneProps> = ({
   explode,
   showGlass,
   transparentCase,
+  showAirflow,
   showLabels,
   showWires,
   activeLayers,
@@ -468,12 +537,20 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         }}
       >
         <Suspense fallback={null}>
-          <Aspect14FanModel position={[0, 0.73, 0]} selected={isPartSelected('fans')} />
-          <Aspect14FanModel position={[0, -0.73, 0]} selected={isPartSelected('fans')} />
+          <Aspect14FanModel
+            position={[0, 0.73, 0]}
+            selected={isPartSelected('fans')}
+            airflowActive={showAirflow}
+          />
+          <Aspect14FanModel
+            position={[0, -0.73, 0]}
+            selected={isPartSelected('fans')}
+            airflowActive={showAirflow}
+          />
         </Suspense>
         {showLabels && (
-          <Html position={[0.1, 1.62, 0]} center distanceFactor={9}>
-            <div className="badge standard">2× Aspect 14 PWM</div>
+          <Html position={[0.1, 1.62, 0]} center distanceFactor={11}>
+            <div className="scene-tag tone-cool">2× Aspect 14</div>
           </Html>
         )}
       </group>
@@ -501,8 +578,8 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         </Suspense>
 
         {showLabels && (
-          <Html position={[-0.75, 1.65, 0.2]} center distanceFactor={9}>
-            <div className="badge standard">MAG X870E Tomahawk</div>
+          <Html position={[-1.02, 1.66, 0.12]} center distanceFactor={11}>
+            <div className="scene-tag tone-neutral">X870E Tomahawk</div>
           </Html>
         )}
       </group>
@@ -529,8 +606,8 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           <CpuModel selected={isPartSelected('cpu')} />
         </Suspense>
         {showLabels && e > 0.15 && (
-          <Html position={[0, 0.36, 0.1]} center distanceFactor={9}>
-            <div className="badge caution">Ryzen 7 9850X3D (AM5)</div>
+          <Html position={[0, 0.36, 0.1]} center distanceFactor={11}>
+            <div className="scene-tag tone-warm">Ryzen 7 9850X3D</div>
           </Html>
         )}
       </group>
@@ -556,8 +633,8 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           />
         </RoundedBox>
         {showLabels && e > 0.1 && (
-          <Html position={[0, 0.24, 0.1]} center distanceFactor={9}>
-            <div className="badge standard">M2_1 • 970 EVO Plus</div>
+          <Html position={[0, 0.24, 0.1]} center distanceFactor={11}>
+            <div className="scene-tag tone-neutral">M2_1 • 970 EVO Plus</div>
           </Html>
         )}
       </group>
@@ -583,8 +660,8 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           />
         </RoundedBox>
         {showLabels && e > 0.1 && (
-          <Html position={[0, -0.24, 0.1]} center distanceFactor={9}>
-            <div className="badge standard">M2_4 • Apacer AS2280P4</div>
+          <Html position={[0, -0.24, 0.1]} center distanceFactor={11}>
+            <div className="scene-tag tone-neutral">M2_4 • AS2280P4</div>
           </Html>
         )}
       </group>
@@ -611,8 +688,8 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           <RamModel selected={isPartSelected('ram')} />
         </Suspense>
         {showLabels && (
-          <Html position={[0, 0.88, 0.25]} center distanceFactor={9}>
-            <div className="badge standard">32GB DDR5 (A2/B2)</div>
+          <Html position={[0.18, 0.90, 0.28]} center distanceFactor={11}>
+            <div className="scene-tag tone-cool">32GB DDR5</div>
           </Html>
         )}
       </group>
@@ -636,11 +713,11 @@ const TowerScene: React.FC<TowerSceneProps> = ({
             </RoundedBox>
           }
         >
-          <CoolerModel selected={isPartSelected('cooler')} />
+          <CoolerModel selected={isPartSelected('cooler')} airflowActive={showAirflow} />
         </Suspense>
         {showLabels && (
-          <Html position={[0, 0.92, 0.45]} center distanceFactor={9}>
-            <div className="badge standard">Phantom Spirit 120 SE</div>
+          <Html position={[0.04, 0.94, 0.62]} center distanceFactor={11}>
+            <div className="scene-tag tone-cool">Phantom Spirit 120 SE</div>
           </Html>
         )}
       </group>
@@ -664,11 +741,11 @@ const TowerScene: React.FC<TowerSceneProps> = ({
             </RoundedBox>
           }
         >
-          <GpuModel selected={isPartSelected('gpu')} />
+          <GpuModel selected={isPartSelected('gpu')} airflowActive={showAirflow} />
         </Suspense>
         {showLabels && (
-          <Html position={[-0.02, 0.42, 0.72]} center distanceFactor={9}>
-            <div className="badge critical">RTX 5070 Ti • 12V-2x6</div>
+          <Html position={[-0.02, 0.36, 0.76]} center distanceFactor={11}>
+            <div className="scene-tag tone-hot">RTX 5070 Ti</div>
           </Html>
         )}
       </group>
@@ -692,11 +769,11 @@ const TowerScene: React.FC<TowerSceneProps> = ({
             </RoundedBox>
           }
         >
-          <PsuModel selected={isPartSelected('psu')} />
+          <PsuModel selected={isPartSelected('psu')} airflowActive={showAirflow} />
         </Suspense>
         {showLabels && (
-          <Html position={[0, -0.62, -0.82]} center distanceFactor={9}>
-            <div className="badge critical">RM750x SHIFT (Side Type-5 Ports)</div>
+          <Html position={[0.0, -0.58, -0.82]} center distanceFactor={11}>
+            <div className="scene-tag tone-warm">RM750x SHIFT</div>
           </Html>
         )}
       </group>
@@ -712,6 +789,9 @@ const TowerScene: React.FC<TowerSceneProps> = ({
           />
         </Suspense>
       )}
+
+      {/* 3D PHYSICAL AIRFLOW DEMONSTRATION (hidden on Explode) */}
+      {showAirflow && e <= 0.05 && <Airflow3D showLabels={showLabels} />}
     </group>
   );
 };
@@ -729,6 +809,7 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
   const [explode, setExplode] = useState<number>(0);
   const [showGlass, setShowGlass] = useState<boolean>(true);
   const [transparentCase, setTransparentCase] = useState<boolean>(false);
+  const [showAirflow, setShowAirflow] = useState<boolean>(false);
   const [showLabels, setShowLabels] = useState<boolean>(true);
   const [showWires, setShowWires] = useState<boolean>(true);
   const [activeLayers, setActiveLayers] = useState<Record<WiringLayer, boolean>>({
@@ -810,6 +891,16 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
 
             <button
               type="button"
+              className={`chip ${showAirflow ? 'active' : ''}`}
+              onClick={() => setShowAirflow((a) => !a)}
+              title="Demonstrate physical airflow paths and load-speed fan rotation across all 8 fans"
+            >
+              <Wind size={12} />
+              Airflow
+            </button>
+
+            <button
+              type="button"
               className={`chip ${showWires ? 'active' : ''}`}
               onClick={() => setShowWires((w) => !w)}
             >
@@ -864,12 +955,45 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
               explode={explode}
               showGlass={showGlass}
               transparentCase={transparentCase}
+              showAirflow={showAirflow}
               showLabels={showLabels && !detailId}
               showWires={showWires}
               activeLayers={activeLayers}
               theme={theme}
             />
           </Canvas>
+          {showAirflow && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 12,
+                left: 12,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '6px 11px',
+                borderRadius: 8,
+                fontSize: 11.5,
+                fontWeight: 600,
+                background: theme === 'dark' ? 'rgba(8, 16, 29, 0.82)' : 'rgba(255, 255, 255, 0.9)',
+                border: '1px solid var(--border)',
+                color: 'var(--text)',
+                backdropFilter: 'blur(6px)',
+                pointerEvents: 'none',
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <span className="dot" style={{ backgroundColor: '#38bdf8' }} /> Cool Intake
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <span className="dot" style={{ backgroundColor: '#f59e0b' }} /> Warming
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <span className="dot" style={{ backgroundColor: '#ef4444' }} /> Hot Exhaust
+              </span>
+              <span style={{ opacity: 0.65 }}>| Positive Pressure (8 Active Fans)</span>
+            </div>
+          )}
           <button
             type="button"
             className="viewport-detail-btn"
