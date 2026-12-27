@@ -517,7 +517,7 @@ const ShowcaseModel: React.FC<{ componentId: ComponentId; showCasePanels: boolea
     case 'motherboard':
       return <GltfAsset url="./models/motherboard.glb" />;
     case 'gpu':
-      return <GltfAsset url="./models/gpu.glb" />;
+      return       <GltfAsset url="./models/gpu.glb?v=2" />;
     case 'psu':
       return <GltfAsset url="./models/psu.glb?v=2" />;
     case 'case':
@@ -537,7 +537,7 @@ const ShowcaseModel: React.FC<{ componentId: ComponentId; showCasePanels: boolea
     case 'cooler':
       return (
         <group rotation={[-Math.PI / 2, 0, 0]}>
-          <GltfAsset url="./models/cooler.glb?v=3" />
+          <GltfAsset url="./models/cooler.glb?v=4" />
         </group>
       );
     case 'ram':

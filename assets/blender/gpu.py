@@ -678,19 +678,25 @@ def build_stormforce_fan(idx, cx, mats, col):
     obj_ring.data.materials.append(mats["fan_ring"])
     set_smooth(obj_ring, True)
 
+    # Parent rotor pivot at exact fan shaft (cx, 0, fz) so ring, blades, hub, and emblem spin in place
+    rotor_pivot = bpy.data.objects.new(f"GPU_Fan{idx}_Rotor", None)
+    rotor_pivot.location = (cx, 0.0, fz)
+    link_obj(rotor_pivot, col)
+
     mesh_br = bpy.data.meshes.new(f"GPU_Fan{idx}_BladeRing")
     obj_br = bpy.data.objects.new(f"GPU_Fan{idx}_BladeRing", mesh_br)
     link_obj(obj_br, col)
+    obj_br.parent = rotor_pivot
     bm = bmesh.new()
     r1, r2, bh = 0.440, 0.460, 0.036
     vb1, vb2, vt1, vt2 = [], [], [], []
     for s in range(segs):
         a = 2.0 * math.pi * s / segs
         ca, sa = math.cos(a), math.sin(a)
-        vb1.append(bm.verts.new((cx + ca * r1, sa * r1, fz - bh * 0.5)))
-        vb2.append(bm.verts.new((cx + ca * r2, sa * r2, fz - bh * 0.5)))
-        vt1.append(bm.verts.new((cx + ca * r1, sa * r1, fz + bh * 0.5)))
-        vt2.append(bm.verts.new((cx + ca * r2, sa * r2, fz + bh * 0.5)))
+        vb1.append(bm.verts.new((ca * r1, sa * r1, -bh * 0.5)))
+        vb2.append(bm.verts.new((ca * r2, sa * r2, -bh * 0.5)))
+        vt1.append(bm.verts.new((ca * r1, sa * r1, +bh * 0.5)))
+        vt2.append(bm.verts.new((ca * r2, sa * r2, +bh * 0.5)))
     for s in range(segs):
         ns = (s + 1) % segs
         bm.faces.new((vb1[s], vb2[s], vb2[ns], vb1[ns]))
@@ -705,6 +711,7 @@ def build_stormforce_fan(idx, cx, mats, col):
     mesh_bl = bpy.data.meshes.new(f"GPU_Fan{idx}_Blades")
     obj_bl = bpy.data.objects.new(f"GPU_Fan{idx}_Blades", mesh_bl)
     link_obj(obj_bl, col)
+    obj_bl.parent = rotor_pivot
     bm = bmesh.new()
     n_blades, r_steps = 7, 6
     for b in range(n_blades):
@@ -717,10 +724,10 @@ def build_stormforce_fan(idx, cx, mats, col):
             chord_ang = 0.44 - 0.10 * t
             a_le = base_a + sweep - chord_ang * 0.5
             a_te = base_a + sweep + chord_ang * 0.5
-            z_le = fz - 0.022 * (0.6 + 0.4 * t)
-            z_te = fz + 0.022 * (0.6 + 0.4 * t)
-            v_le = bm.verts.new((cx + math.cos(a_le) * rad, math.sin(a_le) * rad, z_le))
-            v_te = bm.verts.new((cx + math.cos(a_te) * rad, math.sin(a_te) * rad, z_te))
+            z_le = -0.022 * (0.6 + 0.4 * t)
+            z_te = +0.022 * (0.6 + 0.4 * t)
+            v_le = bm.verts.new((math.cos(a_le) * rad, math.sin(a_le) * rad, z_le))
+            v_te = bm.verts.new((math.cos(a_te) * rad, math.sin(a_te) * rad, z_te))
             if prev_le is not None:
                 bm.faces.new((prev_le, v_le, v_te, prev_te))
             prev_le, prev_te = v_le, v_te
@@ -732,17 +739,20 @@ def build_stormforce_fan(idx, cx, mats, col):
 
     hub_mat = mats["hub_silver"] if idx == 2 else mats["hub_black"]
     dr_mat = mats["dragon_hub_dark"] if idx == 2 else mats["dragon_hub_cyan"]
-    create_cyl(f"GPU_Fan{idx}_Hub", r_hub, 0.055, (cx, 0.0, fz), mats["fan_blade"], col, segs=32)
-    create_cyl(f"GPU_Fan{idx}_BadgeCap", r_hub * 0.86, 0.008, (cx, 0.0, fz - 0.029), hub_mat, col, segs=32)
-    create_dragon_emblem(
+    hub_obj = create_cyl(f"GPU_Fan{idx}_Hub", r_hub, 0.055, (0.0, 0.0, 0.0), mats["fan_blade"], col, segs=32)
+    hub_obj.parent = rotor_pivot
+    cap_obj = create_cyl(f"GPU_Fan{idx}_BadgeCap", r_hub * 0.86, 0.008, (0.0, 0.0, -0.029), hub_mat, col, segs=32)
+    cap_obj.parent = rotor_pivot
+    dr_obj = create_dragon_emblem(
         f"GPU_Fan{idx}_BadgeDragon",
         radius=r_hub * 0.72,
         thickness=0.004,
-        loc=(cx, 0.0, fz - 0.036),
+        loc=(0.0, 0.0, -0.036),
         rot=(math.pi, 0.0, 0.0),
         mat=dr_mat,
         col=col,
     )
+    dr_obj.parent = rotor_pivot
 
 
 def build_fan_shroud_and_edges(mats, col):

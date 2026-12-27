@@ -518,42 +518,44 @@ def build_argb_fan(col, name, cx, cy, cz, mat_frame, mat_blades, mat_hub, mat_cl
     o_f.data.materials.append(mat_frame)
     link_obj(o_f, col)
 
-    # Frosted ARGB Rotor Hub + 9 Swept Curved Airfoil Blades
+    # Frosted ARGB Rotor Hub + 9 Swept Curved Airfoil Blades (local origin at shaft for true in-place spin!)
     bm_b = bmesh.new()
     bmesh.ops.create_cone(
         bm_b, cap_ends=True, cap_tris=False, segments=32,
         radius1=0.19, radius2=0.19, depth=0.185,
-        matrix=Matrix.Translation((cx, cy, cz)) @ Matrix.Rotation(math.pi / 2, 4, "Y"),
+        matrix=Matrix.Rotation(math.pi / 2, 4, "Y"),
     )
-    build_swept_airfoil_blades(bm_b, cx, cy, cz, n_blades=9, hub_r=0.182, tip_r=0.550, blade_thick=0.016)
+    build_swept_airfoil_blades(bm_b, 0.0, 0.0, 0.0, n_blades=9, hub_r=0.182, tip_r=0.550, blade_thick=0.016)
     bmesh.ops.recalc_face_normals(bm_b, faces=bm_b.faces)
 
     uv = bm_b.loops.layers.uv.new("UVMap")
     for f in bm_b.faces:
         for loop in f.loops:
-            u = (loop.vert.co.y - cy) / 1.14 + 0.5
-            v = (loop.vert.co.z - cz) / 1.14 + 0.5
+            u = loop.vert.co.y / 1.14 + 0.5
+            v = loop.vert.co.z / 1.14 + 0.5
             loop[uv].uv = (u, v)
 
     m_b = bpy.data.meshes.new(f"{name}_ARGB_Blades")
     bm_b.to_mesh(m_b)
     bm_b.free()
     o_b = bpy.data.objects.new(f"{name}_ARGB_Blades", m_b)
+    o_b.location = (cx, cy, cz)
     o_b.data.materials.append(mat_blades)
     link_obj(o_b, col)
 
-    # Dark center hub cap with subtle chamfer
+    # Dark center hub cap parented to rotor so hub and blades spin together
     bm_h = bmesh.new()
     bmesh.ops.create_cone(
         bm_h, cap_ends=True, cap_tris=False, segments=32,
         radius1=0.145, radius2=0.138, depth=0.205,
-        matrix=Matrix.Translation((cx + 0.006, cy, cz)) @ Matrix.Rotation(math.pi / 2, 4, "Y"),
+        matrix=Matrix.Translation((0.006, 0.0, 0.0)) @ Matrix.Rotation(math.pi / 2, 4, "Y"),
     )
     bmesh.ops.recalc_face_normals(bm_h, faces=bm_h.faces)
     m_h = bpy.data.meshes.new(f"{name}_Hub")
     bm_h.to_mesh(m_h)
     bm_h.free()
     o_h = bpy.data.objects.new(f"{name}_Hub", m_h)
+    o_h.parent = o_b
     o_h.data.materials.append(mat_hub)
     link_obj(o_h, col)
 
