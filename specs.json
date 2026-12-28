@@ -84,10 +84,12 @@
 				"status": "Pending",
 				"options": {
 					"1": {
-						"name": "Corsair RM1000x - 1000W - Cybenetics Gold - Full Modular (CP-9020275-NA)",
-						"retailer": "PhongVu.vn",
-						"price": "4.990.000,00 VND",
-						"url": "https://phongvu.vn/nguon-may-tinh-corsair-rm1000x-shift-80-plus-gold-white-full-modular-cp-9020275-na--s260302503?srsltid=AfmBOoruG4NHSsJQGH-UQNg0VM5Mwa9a58N_ZCLqQeKgEzUtnkEJbAVs"
+						"name": "Corsair RM1000x Shift White 1000W 80 Plus Gold Full Modular (CP-9020275-NA)",
+						"supplier": "MemoryZone",
+						"price": "4,900,000₫",
+						"originalPrice": "5,900,000₫",
+						"priceDate": "2026-12-28",
+						"url": "https://memoryzone.com.vn/nguon-may-tinh-corsair-rm1000x-shift-white-1000w-80-plus-gold-cp-9020275-na"
 					},
 					"2": {
 						"name": "Corsair RM1000e ATX 3.0 - 80 Plus Gold - Full Modular (1000W) (CP-9020264-NA)"
