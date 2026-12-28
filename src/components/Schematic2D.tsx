@@ -925,7 +925,7 @@ export const Schematic2D: React.FC = () => {
                   [Port 2] 24-pin ATX → ATX_PWR1
                 </text>
                 <text x={832} y={564} fill="var(--svg-subtext)" fontSize={11}>
-                  [Port 3] Native 12V-2x6 → RTX 5070 Ti
+                  [Port 3] 12V-2x6 (2× 8-pin) → RTX 5070 Ti
                 </text>
                 <text x={832} y={592} fill="#f59e0b" fontSize={10.5} fontWeight={700}>
                   ! Type 5 Micro-Fit ONLY • Fan facing DOWN
