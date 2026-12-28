@@ -11,6 +11,8 @@ import {
 } from '@react-three/drei';
 import * as THREE from 'three';
 import {
+  ChevronLeft,
+  ChevronRight,
   Eye,
   EyeOff,
   Pause,
@@ -19,6 +21,7 @@ import {
   Tag,
   X,
 } from 'lucide-react';
+import { ComponentPrice } from './ComponentPrice';
 import { COMPONENTS, ComponentId } from '../data/buildData';
 
 interface PortCallout {
@@ -783,13 +786,17 @@ const ShowroomStage: React.FC<ShowroomStageProps> = ({
 /* -------------------------------------------------------------------------- */
 /* Modal Sub-Window                                                           */
 /* -------------------------------------------------------------------------- */
+const COMPONENT_ORDER = Object.keys(COMPONENTS) as ComponentId[];
+
 interface ComponentShowcaseModalProps {
   componentId: ComponentId | null;
+  onSelectComponent: (id: ComponentId) => void;
   onClose: () => void;
 }
 
 export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
   componentId,
+  onSelectComponent,
   onClose,
 }) => {
   const [spinning, setSpinning] = useState(true);
@@ -798,6 +805,16 @@ export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
   const [activeCalloutId, setActiveCalloutId] = useState<string | null>(null);
   const [resetCounter, setResetCounter] = useState(0);
   const labelRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const currentIndex = componentId ? COMPONENT_ORDER.indexOf(componentId) : -1;
+  const prevId =
+    currentIndex >= 0
+      ? COMPONENT_ORDER[(currentIndex - 1 + COMPONENT_ORDER.length) % COMPONENT_ORDER.length]
+      : null;
+  const nextId =
+    currentIndex >= 0
+      ? COMPONENT_ORDER[(currentIndex + 1) % COMPONENT_ORDER.length]
+      : null;
 
   useEffect(() => {
     setSpinning(true);
@@ -810,11 +827,17 @@ export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
   useEffect(() => {
     if (!componentId) return;
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') onClose();
+      if (ev.key === 'Escape') {
+        onClose();
+      } else if (ev.key === 'ArrowLeft' && prevId) {
+        onSelectComponent(prevId);
+      } else if (ev.key === 'ArrowRight' && nextId) {
+        onSelectComponent(nextId);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [componentId, onClose]);
+  }, [componentId, prevId, nextId, onSelectComponent, onClose]);
 
   if (!componentId) return null;
 
@@ -844,6 +867,32 @@ export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
           </div>
 
           <div className="showcase-actions">
+            {prevId && nextId && (
+              <div className="showcase-nav-group" role="group" aria-label="Switch component">
+                <button
+                  type="button"
+                  className="showcase-nav-btn"
+                  onClick={() => onSelectComponent(prevId)}
+                  aria-label={`Previous component: ${COMPONENTS[prevId].shortName}`}
+                  title={`Previous: ${COMPONENTS[prevId].shortName} (←)`}
+                >
+                  <ChevronLeft size={15} />
+                </button>
+                <span className="showcase-nav-count">
+                  {currentIndex + 1} / {COMPONENT_ORDER.length}
+                </span>
+                <button
+                  type="button"
+                  className="showcase-nav-btn"
+                  onClick={() => onSelectComponent(nextId)}
+                  aria-label={`Next component: ${COMPONENTS[nextId].shortName}`}
+                  title={`Next: ${COMPONENTS[nextId].shortName} (→)`}
+                >
+                  <ChevronRight size={15} />
+                </button>
+              </div>
+            )}
+
             {componentId === 'case' && (
               <button
                 type="button"
@@ -892,6 +941,8 @@ export const ComponentShowcaseModal: React.FC<ComponentShowcaseModalProps> = ({
             </button>
           </div>
         </header>
+
+        <ComponentPrice pricing={comp.pricing} variant="showcase" />
 
         {/* Technical Showroom 3D Stage */}
         <div className="showcase-stage">

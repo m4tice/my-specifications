@@ -23,6 +23,7 @@ import {
   WIRING_CONNECTIONS,
   WiringLayer,
 } from '../data/buildData';
+import { ComponentPrice } from './ComponentPrice';
 import { Airflow3D } from './Airflow3D';
 import { CableHarness3D } from './CableHarness3D';
 import { ComponentShowcaseModal } from './ComponentShowcaseModal';
@@ -1093,6 +1094,8 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
             <span className="badge standard">{selectedComp.powerDraw}</span>
           </div>
 
+          <ComponentPrice pricing={selectedComp.pricing} variant="card" />
+
           {selectedComp.statusNote && (
             <div className="callout warning" style={{ marginTop: 0, marginBottom: 10 }}>
               <AlertTriangle size={15} />
@@ -1190,6 +1193,10 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
 
       <ComponentShowcaseModal
         componentId={detailId}
+        onSelectComponent={(id) => {
+          handleSelectComponent(id);
+          setDetailId(id);
+        }}
         onClose={() => setDetailId(null)}
       />
     </div>

@@ -14,6 +14,14 @@ export type ComponentId =
   | 'case'
   | 'fans';
 
+export interface ComponentPricing {
+  priceVnd: number;
+  originalPriceVnd?: number;
+  purchaseDate?: string;
+  estimated?: boolean;
+  includedWith?: string;
+}
+
 export interface HardwareComponent {
   id: ComponentId;
   name: string;
@@ -24,6 +32,7 @@ export interface HardwareComponent {
   dimensionsMm: string;
   powerDraw: string;
   accentColor: string;
+  pricing: ComponentPricing;
   keySpecs: { label: string; value: string }[];
   connectors: string[];
   safetyNotes: string[];
@@ -82,6 +91,63 @@ export interface ClearanceCheck {
 }
 
 const tuanSpecs = specsJson.PCs.TUAN;
+const tuanPricing = specsJson.PCs.TUAN_PRICING;
+
+export const VND_PER_USD = tuanPricing.exchangeRateVndPerUsd;
+
+export function formatVnd(amount: number): string {
+  return `${Math.round(amount).toLocaleString('en-US')}₫`;
+}
+
+export function formatUsd(vndAmount: number): string {
+  const usd = vndAmount / VND_PER_USD;
+  return `$${usd.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export function formatPurchaseDate(isoDate?: string): string | null {
+  if (!isoDate) return null;
+  const parsed = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return parsed.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+export function getDiscountPercent(priceVnd: number, originalPriceVnd?: number): number | null {
+  if (!originalPriceVnd || originalPriceVnd <= priceVnd) return null;
+  return Math.round(((originalPriceVnd - priceVnd) / originalPriceVnd) * 100);
+}
+
+export interface BuildPriceSummary {
+  totalPaidVnd: number;
+  totalOriginalVnd: number;
+  totalSavedVnd: number;
+  estimatedCount: number;
+}
+
+export function getBuildPriceSummary(): BuildPriceSummary {
+  let totalPaidVnd = 0;
+  let totalOriginalVnd = 0;
+  let estimatedCount = 0;
+
+  for (const comp of Object.values(COMPONENTS)) {
+    totalPaidVnd += comp.pricing.priceVnd;
+    totalOriginalVnd += comp.pricing.originalPriceVnd ?? comp.pricing.priceVnd;
+    if (comp.pricing.estimated) estimatedCount += 1;
+  }
+
+  return {
+    totalPaidVnd,
+    totalOriginalVnd,
+    totalSavedVnd: Math.max(0, totalOriginalVnd - totalPaidVnd),
+    estimatedCount,
+  };
+}
 
 export const LAYER_META: Record<
   WiringLayer,
@@ -120,6 +186,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '40 × 40 mm (Socket AM5 LGA1718)',
     powerDraw: '120 W TDP',
     accentColor: '#f97316',
+    pricing: tuanPricing.components.CPU,
     keySpecs: [
       { label: 'Socket', value: 'AM5 (LGA1718 — pins are on the motherboard)' },
       { label: 'Architecture', value: 'Granite Ridge (Zen 5) w/ 3D V-Cache' },
@@ -144,6 +211,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '304.8 × 243.84 mm (Standard ATX)',
     powerDraw: 'ATX 24-pin + Dual 8-pin EPS12V',
     accentColor: '#10b981',
+    pricing: tuanPricing.components.Motherboard,
     keySpecs: [
       { label: 'Chipset / Socket', value: 'AMD X870E / AM5 (Ryzen 7000/8000/9000)' },
       { label: 'Memory Slots', value: '4× DDR5 UDIMM (use DIMMA2 & DIMMB2 for 2 sticks)' },
@@ -178,6 +246,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '138 × 45 × 7 mm (per module)',
     powerDraw: '1.35 V (EXPO / XMP)',
     accentColor: '#38bdf8',
+    pricing: tuanPricing.components.RAM,
     keySpecs: [
       { label: 'Capacity', value: '32 GB (2 × 16 GB Dual-Channel)' },
       { label: 'Speed / Timing', value: 'DDR5-6000 MT/s CL36 (AMD EXPO)' },
@@ -202,6 +271,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '338 × 140 × 50 mm (2.5-slot, 1296 g)',
     powerDraw: '300 W TDP (16-pin 12V-2x6)',
     accentColor: '#84cc16',
+    pricing: tuanPricing.components.GPU,
     keySpecs: [
       { label: 'Model / SKU', value: 'G507T-16GTC (8960 Cores · 16GB GDDR7 28 Gbps 256-bit)' },
       { label: 'Boost Clocks', value: '2580 MHz Extreme (MSI Center) / 2572 MHz GAMING & SILENT' },
@@ -235,6 +305,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '80.15 × 22.15 × 2.38 mm (M.2 2280)',
     powerDraw: '~6 W peak (3.3 V via M.2)',
     accentColor: '#c084fc',
+    pricing: tuanPricing.components.Storage_M2_1,
     keySpecs: [
       { label: 'Form Factor', value: 'M.2 2280 (Key M)' },
       { label: 'Interface', value: 'PCIe Gen 3.0 x4 NVMe 1.3' },
@@ -257,6 +328,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '80.0 × 22.0 × 2.25 mm (M.2 2280)',
     powerDraw: '~3.5 W peak (3.3 V via M.2)',
     accentColor: '#a855f7',
+    pricing: tuanPricing.components.Storage_M2_4,
     keySpecs: [
       { label: 'Form Factor', value: 'M.2 2280 (Key M)' },
       { label: 'Interface', value: 'PCIe Gen 3.0 x4 NVMe' },
@@ -279,6 +351,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '110 × 125 × 154 mm (Dual-tower, 7 heatpipes)',
     powerDraw: '2× 12V 0.20A PWM + 5V ARGB',
     accentColor: '#06b6d4',
+    pricing: tuanPricing.components.Cooling,
     keySpecs: [
       { label: 'Height vs Case', value: '154 mm in 170 mm max clearance (+16 mm margin)' },
       { label: 'Fans', value: '2× TL-C12B-S V2 (120 mm, 4-pin PWM + 3-pin 5V ARGB)' },
@@ -304,6 +377,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '160 × 150 × 86 mm (Side-mounted Type 5 ports)',
     powerDraw: '750 W Continuous (+12V 62.5 A)',
     accentColor: '#ef4444',
+    pricing: tuanPricing.components.PowerSupply,
     keySpecs: [
       { label: 'SKU / Model', value: 'CP-9020251-NA / RMN: RPS0159 (75-005190)' },
       { label: 'Cable Standard', value: 'Corsair Type 5 Gen 1 Micro-Fit (side-mounted!)' },
@@ -334,6 +408,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '447 × 215 × 469 mm (L × W × H)',
     powerDraw: 'Front I/O passive',
     accentColor: '#e2e8f0',
+    pricing: tuanPricing.components.Case,
     keySpecs: [
       { label: 'GPU Max Length', value: '355 mm with front fans (RTX 5070 Ti = 338 mm)' },
       { label: 'CPU Cooler Max', value: '170 mm (Phantom Spirit = 154 mm)' },
@@ -362,6 +437,10 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     dimensionsMm: '140 × 140 × 25 mm (×2)',
     powerDraw: '~0.20 A each (12V PWM)',
     accentColor: '#14b8a6',
+    pricing: {
+      priceVnd: 0,
+      includedWith: 'Fractal North Chalk White TG',
+    },
     keySpecs: [
       { label: 'Mounting', value: 'Pre-installed on front bracket behind oak slats' },
       { label: 'Connector', value: '4-pin PWM with built-in daisy-chain male/female plug' },

@@ -11,12 +11,14 @@ import {
 import { Schematic2D } from './components/Schematic2D';
 import { Tower3D } from './components/Tower3D';
 import { AssemblyGuide } from './components/AssemblyGuide';
+import { formatUsd, formatVnd, getBuildPriceSummary } from './data/buildData';
 
 type TabId = 'schematic' | 'tower3d' | 'guide';
 type ThemeMode = 'dark' | 'light';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabId>('schematic');
+  const buildPrice = getBuildPriceSummary();
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('tuan-specs-theme');
@@ -76,6 +78,14 @@ export const App: React.FC = () => {
         </nav>
 
         <div className="header-actions">
+          <div
+            className="build-total-pill"
+            title={`Total paid across all components (saved ${formatVnd(buildPrice.totalSavedVnd)} from discounts; includes ${buildPrice.estimatedCount} estimated SSDs)`}
+          >
+            <span className="build-total-label">Total</span>
+            <span className="build-total-vnd">{formatVnd(buildPrice.totalPaidVnd)}</span>
+            <span className="build-total-usd">{formatUsd(buildPrice.totalPaidVnd)}</span>
+          </div>
           <button
             type="button"
             className="icon-btn"
