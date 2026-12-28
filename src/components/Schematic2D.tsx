@@ -20,6 +20,7 @@ import {
   WiringConnection,
   WiringLayer,
 } from '../data/buildData';
+import { ComponentPrice } from './ComponentPrice';
 
 type Selection =
   | { kind: 'wire'; item: WiringConnection }
@@ -1131,6 +1132,8 @@ export const Schematic2D: React.FC = () => {
                   </div>
                   <span className="badge standard">{comp.powerDraw}</span>
                 </div>
+
+                <ComponentPrice pricing={comp.pricing} variant="card" />
 
                 {comp.statusNote && (
                   <div className="callout warning" style={{ marginTop: 0, marginBottom: 10 }}>

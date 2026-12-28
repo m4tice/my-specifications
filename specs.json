@@ -13,6 +13,50 @@
 			"Monitor_1": "AOC Q274GS 27 inch 2K 320Hz",
 			"Monitor_2": "BenQ RD280U 28 inch 4K 60Hz"
 		},
+		"TUAN_PRICING": {
+			"currency": "VND",
+			"exchangeRateVndPerUsd": 25400,
+			"components": {
+				"GPU": {
+					"priceVnd": 39900000,
+					"purchaseDate": "2026-10-19"
+				},
+				"CPU": {
+					"priceVnd": 10990000,
+					"purchaseDate": "2026-12-23"
+				},
+				"RAM": {
+					"priceVnd": 11980000,
+					"purchaseDate": "2026-11-28"
+				},
+				"Motherboard": {
+					"priceVnd": 8390000,
+					"purchaseDate": "2026-12-12"
+				},
+				"PowerSupply": {
+					"priceVnd": 2540000,
+					"purchaseDate": "2025-08-29"
+				},
+				"Case": {
+					"priceVnd": 3508200,
+					"originalPriceVnd": 4490000,
+					"purchaseDate": "2026-06-21"
+				},
+				"Cooling": {
+					"priceVnd": 825860,
+					"originalPriceVnd": 1012000,
+					"purchaseDate": "2026-06-21"
+				},
+				"Storage_M2_1": {
+					"priceVnd": 2290000,
+					"estimated": true
+				},
+				"Storage_M2_4": {
+					"priceVnd": 590000,
+					"estimated": true
+				}
+			}
+		},
 		"SpareParts": {
 			"CPU": "12th Gen Intel(R) Core(TM) i5-12400F (2.50 GHz) Socket V (LGA1700)",
 			"GPU": "ZOTAC NVIDIA GeForce RTX 3060 12GB",
@@ -23,27 +67,8 @@
 			"Monitor": "Dell S2419HGF 24 inch FHD 144Hz"
 		},
 		"FUTURE_UPGRADE": {
-			"CPU": {
-				"priority": "A",
-				"status": "Completed (Upgraded to AMD Ryzen 7 9850X3D)",
-				"options": {
-					"1": {
-						"name": "AMD Ryzen 7 9800X3D",
-						"price": "11.500.000,00 VND"
-					},
-					"2": {
-						"name": "Intel Core i7-14700 Up to 5.4GHz 20 cores 28 threads",
-						"retailer": "Gearvn.com",
-						"price": "11.490.000,00 VND",
-						"url": "https://gearvn.com/products/bo-vi-xu-ly-intel-core-i7-14700"
-					},
-					"3": {
-						"name": "AMD Ryzen 5 7600X3D"
-					}
-				}
-			},
 			"SSD": {
-				"priority": "B",
+				"priority": "A",
 				"status": "Pending",
 				"options": {
 					"1": {
@@ -55,7 +80,7 @@
 				}
 			},
 			"PowerSupply": {
-				"priority": "C",
+				"priority": "B",
 				"status": "Pending",
 				"options": {
 					"1": {

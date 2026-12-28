@@ -5,7 +5,11 @@ import {
   CLEARANCE_CHECKS,
   COMPONENTS,
   ComponentId,
+  formatUsd,
+  formatVnd,
+  getBuildPriceSummary,
 } from '../data/buildData';
+import { ComponentPrice } from './ComponentPrice';
 
 const STORAGE_KEY = 'tuan-pc-build-checklist-v1';
 
@@ -189,9 +193,31 @@ export const AssemblyGuide: React.FC = () => {
 
         {/* Full Component Specifications from specs.json */}
         <div>
-          <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>
-            Component Specifications &amp; Official Manuals (from <code>specs.json</code>)
-          </h2>
+          {(() => {
+            const summary = getBuildPriceSummary();
+            return (
+              <div className="build-total-header">
+                <h2 style={{ margin: 0, fontSize: 18 }}>
+                  Component Specifications &amp; Official Manuals (from <code>specs.json</code>)
+                </h2>
+                <div className="build-total-banner">
+                  <span className="build-total-label">Total PC Build</span>
+                  <span className="build-total-vnd">{formatVnd(summary.totalPaidVnd)}</span>
+                  <span className="build-total-usd">{formatUsd(summary.totalPaidVnd)} USD</span>
+                  {summary.totalSavedVnd > 0 && (
+                    <span className="price-pill price-pill--discount">
+                      Saved {formatVnd(summary.totalSavedVnd)}
+                    </span>
+                  )}
+                  {summary.estimatedCount > 0 && (
+                    <span className="price-pill price-pill--estimated">
+                      Incl. {summary.estimatedCount} est. SSDs
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
           <div className="steps-layout">
             {(Object.keys(COMPONENTS) as ComponentId[]).map((id) => {
               const comp = COMPONENTS[id];
@@ -204,6 +230,7 @@ export const AssemblyGuide: React.FC = () => {
                     </div>
                     <span className="badge standard">{comp.powerDraw}</span>
                   </div>
+                  <ComponentPrice pricing={comp.pricing} variant="card" />
                   <div className="kv-list">
                     <div className="kv-row">
                       <span className="kv-label">Dimensions</span>
