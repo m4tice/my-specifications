@@ -138,6 +138,10 @@ def add_plug_geometry(bm, plug_kind, origin, long_axis, normal, mat_map):
         add_box_local(bm, m, 0.0, 0.0, 0.058, 0.285, 0.074, 0.140, 1)
         add_box_local(bm, m, 0.0, 0.0, 0.138, 0.268, 0.064, 0.030, 2)
         add_box_local(bm, m, 0.0, 0.044, 0.065, 0.058, 0.018, 0.105, 3)
+    elif plug_kind == "Type5_10Pin":
+        add_box_local(bm, m, 0.0, 0.0, 0.056, 0.168, 0.074, 0.138, 1)
+        add_box_local(bm, m, 0.0, 0.0, 0.135, 0.154, 0.064, 0.028, 2)
+        add_box_local(bm, m, 0.0, 0.044, 0.063, 0.048, 0.018, 0.100, 3)
     elif plug_kind == "Type5_8Pin":
         add_box_local(bm, m, 0.0, 0.0, 0.055, 0.138, 0.074, 0.135, 1)
         add_box_local(bm, m, 0.0, 0.0, 0.132, 0.124, 0.064, 0.028, 2)
@@ -360,6 +364,45 @@ def build_cable_object(col, wire_id, spec, mats):
             side, tan = ribbon_side_at(idx)
             add_comb_geometry(bm, spec["comb"], smooth_pts[idx], side, tan)
 
+    # 5. Add any extra Y-split PSU plugs & branch strands (e.g. ATX 10-pin, 12VHPWR 2nd 8-pin)
+    for ex in spec.get("extraStarts", []):
+        ex_pos = t2b(*ex["pos"])
+        ex_norm = t2b(*ex["normal"]).normalized()
+        ex_long = t2b(*ex["longAxis"]).normalized()
+        if ex.get("plug"):
+            add_plug_geometry(bm, ex["plug"], ex_pos, ex_long, ex_norm, mats)
+        ex_back = ex_pos + ex_norm * ex["plugLength"]
+        ex_lead = ex_back + ex_norm * ex["leadOut"]
+        ex_raw = [ex_back, ex_lead] + [t2b(*p) for p in ex.get("via", [])]
+        ex_smooth = resample_polyline(
+            fillet_polyline(ex_raw, corner_radius=ex.get("cornerRadius", 0.08)),
+            step_size=0.045,
+        )
+        ex_strands = ex.get("strands", 2)
+        ex_radius = ex.get("strandRadius", radius)
+        ex_spacing = ex.get("strandSpacing", spacing)
+        if ex_strands == 1:
+            add_tube_to_bm(bm, ex_smooth, ex_radius, radial_segs=8, mat_idx=0)
+        else:
+            for s_idx in range(ex_strands):
+                off = (s_idx - (ex_strands - 1) / 2.0) * ex_spacing
+                s_pts = []
+                for i, p in enumerate(ex_smooth):
+                    if i == 0:
+                        tan = (ex_smooth[1] - ex_smooth[0]).normalized()
+                    elif i == len(ex_smooth) - 1:
+                        tan = (ex_smooth[-1] - ex_smooth[-2]).normalized()
+                    else:
+                        tan = (ex_smooth[i + 1] - ex_smooth[i - 1]).normalized()
+                    side = ex_long - tan * ex_long.dot(tan)
+                    if side.length_squared < 1e-4:
+                        fb = Vector((0.0, 0.0, 1.0)) if abs(tan.z) < 0.9 else Vector((1.0, 0.0, 0.0))
+                        side = tan.cross(fb).normalized()
+                    else:
+                        side.normalize()
+                    s_pts.append(p + side * off)
+                add_tube_to_bm(bm, s_pts, ex_radius, radial_segs=8, mat_idx=0)
+
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(f"Cable_{wire_id}")
     bm.to_mesh(mesh)
@@ -405,10 +448,12 @@ def build_assembly():
     # Fractal Velcro strap vertical trunk: X = +1.46
     # Upper Rubber Grommet: X = +1.08, Y = +0.80 | Lower Rubber Grommet: X = +1.08, Y = -0.36
     # SHIFT PSU Side Type-5 ports (Z = -0.794, normal = [0, 0, -1]) sorted Front(+X) -> Rear(-X):
-    #   ATX_18pin  : [-0.62, -1.71, -0.794] -> wire-atx24 (goes RIGHT to Velcro trunk + Upper Grommet)
-    #   CPU_PCIe_1 : [-0.77, -1.86, -0.794] -> wire-gpu-12v2x6 (goes FORWARD under shroud to GPU)
-    #   CPU_PCIe_3 : [-1.39, -1.87, -0.794] -> wire-pcie-pwr1 (goes UP to bottom-mid PCIE_PWR1)
-    #   CPU_PCIe_4 : [-1.59, -1.87, -0.794] -> wire-eps1 (goes STRAIGHT UP far-rear trunk to CPU_PWR1)
+    #   ATX_18pin  : [-0.62, -1.71,  -0.794] \__ wire-atx24 (Box #1: 18+10-pin -> ATX_PWR1)
+    #   ATX_10pin  : [-0.77, -1.645, -0.794] /
+    #   CPU_PCIe_1 : [-0.77, -1.86,  -0.794] \__ wire-gpu-12v2x6 (Box #3: 2x 8-pin -> 12V-2x6 GPU)
+    #   CPU_PCIe_2 : [-0.95, -1.86,  -0.794] /
+    #   CPU_PCIe_3 : [-1.39, -1.87,  -0.794] --> wire-eps2 (Box #2 #2: EPS 8-pin -> CPU_PWR2)
+    #   CPU_PCIe_4 : [-1.59, -1.87,  -0.794] --> wire-eps1 (Box #2 #1: EPS 8-pin -> CPU_PWR1)
     CABLES = {
         "wire-atx24": {
             "start": {
@@ -419,6 +464,24 @@ def build_assembly():
                 "plugLength": 0.14,
                 "leadOut": 0.08,
             },
+            "extraStarts": [
+                {
+                    "pos": (-0.77, -1.645, -0.794),
+                    "normal": (0, 0, -1),
+                    "longAxis": (0, 1, 0),
+                    "plug": "Type5_10Pin",
+                    "plugLength": 0.138,
+                    "leadOut": 0.06,
+                    "via": [
+                        (-0.77, -1.645, -0.99),
+                        (-0.62, -1.71, -0.99),
+                    ],
+                    "cornerRadius": 0.06,
+                    "strands": 2,
+                    "strandRadius": 0.014,
+                    "strandSpacing": 0.032,
+                }
+            ],
             "end": {
                 "pos": (0.75, 0.80, -0.525),
                 "normal": (0, 0, 1),
@@ -442,7 +505,7 @@ def build_assembly():
             "strandSpacing": 0.036,
         },
         "wire-gpu-12v2x6": {
-            # Front-most 8-pin PCIe/CPU port -> drops below ATX_18pin & rises on inner Z = -0.91 plane (ZERO clipping!)
+            # Both vertical 8-pin PCIe/CPU ports (#1 & #2) -> merge & rise on inner Z = -0.91 plane (ZERO clipping!)
             "start": {
                 "pos": (-0.77, -1.86, -0.794),
                 "normal": (0, 0, -1),
@@ -451,6 +514,24 @@ def build_assembly():
                 "plugLength": 0.135,
                 "leadOut": 0.06,
             },
+            "extraStarts": [
+                {
+                    "pos": (-0.95, -1.86, -0.794),
+                    "normal": (0, 0, -1),
+                    "longAxis": (0, 1, 0),
+                    "plug": "Type5_8Pin",
+                    "plugLength": 0.135,
+                    "leadOut": 0.06,
+                    "via": [
+                        (-0.95, -1.96, -0.91),
+                        (-0.77, -1.96, -0.91),
+                    ],
+                    "cornerRadius": 0.06,
+                    "strands": 2,
+                    "strandRadius": 0.013,
+                    "strandSpacing": 0.026,
+                }
+            ],
             "end": {
                 "pos": (-0.14, -0.065, 0.745),
                 "normal": (0, 0, 1),
@@ -474,18 +555,18 @@ def build_assembly():
             "strandRadius": 0.014,
             "strandSpacing": 0.028,
         },
-        "wire-pcie-pwr1": {
-            # Rear-middle horizontal 8-pin -> straight UP above PSU first, then right to PCIE_PWR1 (ZERO crossing!)
+        "wire-eps2": {
+            # Rear-middle horizontal 8-pin (#3) -> straight UP parallel rear trunk -> top-left CPU_PWR2
             "start": {
                 "pos": (-1.39, -1.87, -0.794),
                 "normal": (0, 0, -1),
                 "longAxis": (1, 0, 0),
                 "plug": "Type5_8Pin",
                 "plugLength": 0.135,
-                "leadOut": 0.07,
+                "leadOut": 0.08,
             },
             "end": {
-                "pos": (-0.62, -1.09, -0.535),
+                "pos": (-0.85, 1.81, -0.535),
                 "normal": (0, 0, 1),
                 "longAxis": (1, 0, 0),
                 "plug": "EPS8",
@@ -494,17 +575,19 @@ def build_assembly():
             },
             "via": [
                 (-1.39, -1.87, -0.95),
-                (-1.39, -1.32, -0.95),  # Rise straight UP clear of all PSU sockets first!
-                (-0.62, -1.32, -0.95),  # Travel right above PSU deck to PCIE_PWR1 X-column
-                (-0.62, -1.32, -0.38),
+                (-1.39, 1.98, -0.95),   # Parallel vertical rear trunk (clears wire-eps1 at X=-1.59, Z=-0.98)
+                (-0.85, 1.98, -0.95),   # Top-left CPU cutout -> CPU_PWR2
+                (-0.85, 1.98, -0.38),
             ],
-            "cornerRadius": 0.12,
+            "cornerRadius": 0.13,
+            "comb": "Comb_8Pin",
+            "combPositions": [0.90],
             "strands": 2,
-            "strandRadius": 0.014,
-            "strandSpacing": 0.032,
+            "strandRadius": 0.015,
+            "strandSpacing": 0.034,
         },
         "wire-eps1": {
-            # Far-rear horizontal 8-pin -> straight UP far-rear vertical trunk -> top-left CPU_PWR1 (ZERO crossing!)
+            # Far-rear horizontal 8-pin (#4) -> straight UP far-rear vertical trunk -> top-left CPU_PWR1 (ZERO crossing!)
             "start": {
                 "pos": (-1.59, -1.87, -0.794),
                 "normal": (0, 0, -1),
@@ -524,7 +607,7 @@ def build_assembly():
             "via": [
                 (-1.59, -1.87, -0.98),
                 (-1.59, 2.04, -0.98),   # Straight vertical rear trunk!
-                (-1.06, 2.04, -0.98),   # Top-left CPU cutout
+                (-1.06, 2.04, -0.98),   # Top-left CPU cutout -> CPU_PWR1
                 (-1.06, 2.04, -0.38),
             ],
             "cornerRadius": 0.14,
