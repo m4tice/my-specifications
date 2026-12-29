@@ -1026,6 +1026,20 @@ export const Schematic2D: React.FC = () => {
                   <span className="kv-label">Cable</span>
                   <span className="kv-value">{selection.item.cableType}</span>
                 </div>
+                {selection.item.boxCableNumber && (
+                  <div className="kv-row">
+                    <span className="kv-label">Box Cable #</span>
+                    <span className="kv-value">{selection.item.boxCableNumber}</span>
+                  </div>
+                )}
+                {selection.item.partNumber && (
+                  <div className="kv-row">
+                    <span className="kv-label">Part Number</span>
+                    <span className="kv-value" style={{ fontFamily: 'var(--font-mono)' }}>
+                      {selection.item.partNumber}
+                    </span>
+                  </div>
+                )}
                 <div className="kv-row">
                   <span className="kv-label">Voltage / Rail</span>
                   <span className="kv-value">{selection.item.voltage}</span>
