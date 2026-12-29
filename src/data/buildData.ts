@@ -12,7 +12,8 @@ export type ComponentId =
   | 'cooler'
   | 'psu'
   | 'case'
-  | 'fans';
+  | 'fans'
+  | 'rear-fan';
 
 export interface ComponentPricing {
   priceVnd: number;
@@ -395,7 +396,7 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
       { label: 'Orientation', value: 'Fan facing DOWN (intakes through bottom dust filter)' },
     ],
     connectors: [
-      'Side-panel Type 5 ports: 18+10-pin ATX, 4× 8-pin PCIe/CPU (2× CPU + 2× for 12V-2x6), 4× 6-pin SATA/PATA',
+      'Side-panel Type 5 ports: 18+10-pin ATX (#1), 4× 8-pin PCIe/CPU (2× #2 EPS + 2× #3 12VHPWR), 1 of 4 top-row 6-pin SATA/PATA (#7 PATA → KENOO rear fan)',
     ],
     safetyNotes: [
       'NEVER mix modular cables from another PSU brand or Corsair Type 4—RMx SHIFT uses Type 5 Micro-Fit exclusively.',
@@ -460,6 +461,35 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     ],
     manualUrl: 'https://www.adorama.com/col/productManuals/FDCNOR1C04.pdf',
     manualLabel: 'Fractal North Fan Routing',
+  },
+  'rear-fan': {
+    id: 'rear-fan',
+    name: 'KENOO 120mm Rear Exhaust Fan (Temporary Reuse)',
+    shortName: 'KENOO 120mm Rear',
+    category: 'Case Rear Exhaust Fan (Temp)',
+    specFromJson: 'Reused standalone 120mm Molex fan from KENOO ESPORT MCK 100',
+    statusNote:
+      'Temporary reuse (3D uses scaled 120mm Fractal Aspect placeholder) • Powered by PSU Box #7 PATA (4-pin Molex) at fixed 100% speed',
+    dimensionsMm: '120 × 120 × 25 mm',
+    powerDraw: '~0.20 A (12V Fixed Molex)',
+    accentColor: '#f59e0b',
+    pricing: {
+      priceVnd: 0,
+      includedWith: 'Reused from KENOO ESPORT MCK 100',
+    },
+    keySpecs: [
+      { label: 'Mounting', value: 'Fractal North rear 120mm exhaust grille (behind CPU cooler)' },
+      { label: 'Airflow Direction', value: 'Exhaust (Interior → Rear Mesh; open blade face inward, X-struts outward)' },
+      { label: 'Connector', value: '4-pin Molex (PATA) — direct to RM750x SHIFT Box #7 PATA cable' },
+      { label: 'Speed Control', value: 'Fixed 100% RPM (no PWM / BIOS fan curve)' },
+    ],
+    connectors: ['4-pin Molex (PATA) → RM750x SHIFT Top Row SATA/PATA 6-pin (Box #7)'],
+    safetyNotes: [
+      'Uses 1 of 4 top-row 6-pin SATA/PATA sockets on the RM750x SHIFT—does not take any 8-pin CPU/GPU ports.',
+      'Optional: unplug Box #7 PATA and remove this fan anytime if you prefer quieter PWM-only cooling or upgrade to a 120mm PWM exhaust fan on SYS_FAN.',
+    ],
+    manualUrl: 'https://www.adorama.com/col/productManuals/FDCNOR1C04.pdf',
+    manualLabel: 'Fractal North Rear Exhaust Mount',
   },
 };
 
@@ -803,6 +833,37 @@ export const WIRING_CONNECTIONS: WiringConnection[] = [
       [-1.39, -0.2, -0.95],
       [-1.39, 1.98, -0.95],
       [-0.85, 1.81, -0.535],
+    ],
+  },
+  {
+    id: 'wire-pata-rear-fan',
+    label: 'PATA 4-Pin Molex → KENOO Rear Exhaust Fan (Temp)',
+    shortLabel: 'PATA Molex (Rear Fan)',
+    layer: 'power',
+    step: 5,
+    from: { componentId: 'psu', port: 'Type 5 SATA/PATA 6-Pin Port #4 (Top Row)' },
+    to: { componentId: 'rear-fan', port: '4-Pin Molex (KENOO 120mm Rear Exhaust)' },
+    cableType: 'Corsair Type 5 PATA 4-Pin Molex (6-pin PSU side → 4× Molex)',
+    boxCableNumber: 'PSU Box #7 of 7 — x1 PATA (4-pin)',
+    voltage: '+12V DC (Fixed 100% Fan Speed)',
+    criticality: 'standard',
+    instructions:
+      'Already plugged in from your current Fractal North setup: routes from the RM750x SHIFT top-row 6-pin SATA/PATA socket up the far-rear cable channel to the KENOO 120mm rear exhaust fan Molex lead.',
+    doNotDo:
+      'Do not force a Molex plug upside down (match the chamfered corners). Unplug and store Box #7 if you remove the KENOO fan later.',
+    svgPoints: [
+      [818, 586],
+      [796, 586],
+      [796, 672],
+      [274, 672],
+      [274, 590],
+      [252, 590],
+    ],
+    points3d: [
+      [-1.43, -1.61, -0.794],
+      [-1.82, -1.61, -1.03],
+      [-1.82, 1.92, -1.03],
+      [-2.04, 1.62, -0.24],
     ],
   },
   {
@@ -1172,7 +1233,7 @@ export const ASSEMBLY_STEPS: AssemblyStep[] = [
     ],
     safetyTip: 'Use ONLY the Corsair Type 5 cables from the RM750x SHIFT box. Verify "CPU" labels on CPU_PWR1/2.',
     relatedComponents: ['psu', 'motherboard'],
-    relatedWireIds: ['wire-atx24', 'wire-eps1', 'wire-eps2'],
+    relatedWireIds: ['wire-atx24', 'wire-eps1', 'wire-eps2', 'wire-pata-rear-fan'],
   },
   {
     step: 6,

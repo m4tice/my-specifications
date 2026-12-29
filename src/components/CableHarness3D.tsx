@@ -9,7 +9,7 @@ import {
   WiringLayer,
 } from '../data/buildData';
 
-const HARNESS_URL = './models/cables_harness.glb?v=3';
+const HARNESS_URL = './models/cables_harness.glb?v=5';
 
 const DIRECT_SLOT_IDS = new Set(['wire-pcie-gpu', 'wire-m2-ssd', 'wire-m2-ssd2']);
 

@@ -361,6 +361,37 @@ export const Schematic2D: React.FC = () => {
                 </text>
               </g>
 
+              {/* Temporary KENOO 120mm Rear Exhaust Fan */}
+              <g
+                data-interactive="true"
+                style={{ cursor: 'pointer' }}
+                onClick={() => setSelection({ kind: 'component', item: 'rear-fan' })}
+              >
+                <rect
+                  x={24}
+                  y={550}
+                  width={228}
+                  height={80}
+                  rx={10}
+                  fill="var(--svg-block)"
+                  stroke={
+                    selection.kind === 'component' && selection.item === 'rear-fan'
+                      ? '#f59e0b'
+                      : 'var(--svg-block-stroke)'
+                  }
+                  strokeWidth={2}
+                />
+                <text x={38} y={572} fill="#f59e0b" fontSize={10.5} fontWeight={700} fontFamily="var(--font-mono)">
+                  REAR EXHAUST (TEMP REUSE)
+                </text>
+                <text x={38} y={592} fill="var(--svg-text)" fontSize={12.5} fontWeight={700}>
+                  KENOO 120mm Molex Fan
+                </text>
+                <text x={38} y={612} fill="var(--svg-subtext)" fontSize={10.5}>
+                  • 4-pin Molex → PSU Box #7 PATA
+                </text>
+              </g>
+
               {/* CENTER: MSI MAG X870E TOMAHAWK WIFI PCB */}
               <g>
                 <rect
@@ -903,7 +934,7 @@ export const Schematic2D: React.FC = () => {
                   x={818}
                   y={440}
                   width={276}
-                  height={188}
+                  height={208}
                   rx={10}
                   fill="var(--svg-block)"
                   stroke={
@@ -925,14 +956,17 @@ export const Schematic2D: React.FC = () => {
                 <text x={832} y={534} fill="var(--svg-subtext)" fontSize={10.5}>
                   [Box #1] ATX 24-pin (18+10-pin) → ATX_PWR1
                 </text>
-                <text x={832} y={564} fill="var(--svg-subtext)" fontSize={10.5}>
+                <text x={832} y={562} fill="var(--svg-subtext)" fontSize={10.5}>
                   [Box #3] 12VHPWR (2× 8-pin) → RTX 5070 Ti
                 </text>
-                <text x={832} y={592} fill="#f59e0b" fontSize={10.5} fontWeight={700}>
+                <text x={832} y={588} fill="var(--svg-subtext)" fontSize={10.5}>
+                  [Box #7] PATA 4-pin Molex → KENOO Rear Fan
+                </text>
+                <text x={832} y={614} fill="#f59e0b" fontSize={10.5} fontWeight={700}>
                   ! Type 5 Micro-Fit ONLY • Fan facing DOWN
                 </text>
-                <text x={832} y={610} fill="var(--svg-subtext)" fontSize={10}>
-                  CP-9020251-NA • 160mm length • +5mm side margin
+                <text x={832} y={632} fill="var(--svg-subtext)" fontSize={10}>
+                  5 Cables Used • CP-9020251-NA • 160mm length
                 </text>
               </g>
 
