@@ -50,7 +50,8 @@ export const Schematic2D: React.FC = () => {
   const [dragOrigin, setDragOrigin] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [selection, setSelection] = useState<Selection>({
     kind: 'wire',
-    item: WIRING_CONNECTIONS[2], // Default highlight: Native 12V-2x6 GPU Power
+    item:
+      WIRING_CONNECTIONS.find((w) => w.id === 'wire-gpu-12v2x6') ?? WIRING_CONNECTIONS[0],
   });
 
   const visibleWires = useMemo(() => {
@@ -918,14 +919,14 @@ export const Schematic2D: React.FC = () => {
                 <text x={832} y={484} fill="var(--svg-text)" fontSize={13} fontWeight={700}>
                   Corsair RM750x SHIFT (750W)
                 </text>
-                <text x={832} y={506} fill="var(--svg-subtext)" fontSize={11}>
-                  [Port 1] 2× EPS 8-pin (CPU) → CPU_PWR1/2
+                <text x={832} y={506} fill="var(--svg-subtext)" fontSize={10.5}>
+                  [Box #2] 2× EPS 8-pin (34-000890) → CPU_PWR1 &amp; 2
                 </text>
-                <text x={832} y={534} fill="var(--svg-subtext)" fontSize={11}>
-                  [Port 2] 24-pin ATX → ATX_PWR1
+                <text x={832} y={534} fill="var(--svg-subtext)" fontSize={10.5}>
+                  [Box #1] ATX 24-pin (18+10-pin) → ATX_PWR1
                 </text>
-                <text x={832} y={564} fill="var(--svg-subtext)" fontSize={11}>
-                  [Port 3] 12V-2x6 (2× 8-pin) → RTX 5070 Ti
+                <text x={832} y={564} fill="var(--svg-subtext)" fontSize={10.5}>
+                  [Box #3] 12VHPWR (2× 8-pin) → RTX 5070 Ti
                 </text>
                 <text x={832} y={592} fill="#f59e0b" fontSize={10.5} fontWeight={700}>
                   ! Type 5 Micro-Fit ONLY • Fan facing DOWN
