@@ -1070,6 +1070,20 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
                 <span className="kv-label">Cable Type</span>
                 <span className="kv-value">{selectedWire.cableType}</span>
               </div>
+              {selectedWire.boxCableNumber && (
+                <div className="kv-row">
+                  <span className="kv-label">Box Cable #</span>
+                  <span className="kv-value">{selectedWire.boxCableNumber}</span>
+                </div>
+              )}
+              {selectedWire.partNumber && (
+                <div className="kv-row">
+                  <span className="kv-label">Part Number</span>
+                  <span className="kv-value" style={{ fontFamily: 'var(--font-mono)' }}>
+                    {selectedWire.partNumber}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="callout info" style={{ marginTop: 0, marginBottom: 8 }}>

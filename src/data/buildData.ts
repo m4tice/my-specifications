@@ -63,6 +63,8 @@ export interface WiringConnection {
   from: { componentId: ComponentId; port: string };
   to: { componentId: ComponentId; port: string; headerId?: string };
   cableType: string;
+  boxCableNumber?: string;
+  partNumber?: string;
   voltage: string;
   criticality: 'critical' | 'caution' | 'standard';
   instructions: string;
@@ -724,6 +726,7 @@ export const WIRING_CONNECTIONS: WiringConnection[] = [
     from: { componentId: 'psu', port: 'Type 5 24-Pin ATX (Side)' },
     to: { componentId: 'motherboard', port: 'ATX_PWR1 (24-Pin)', headerId: 'ATX_PWR1' },
     cableType: 'Corsair Type 5 24-Pin ATX (610 mm)',
+    boxCableNumber: 'PSU Box #1 of 7 — x1 ATX 24-pin',
     voltage: '+12V / +5V / +3.3V',
     criticality: 'critical',
     instructions:
@@ -751,11 +754,13 @@ export const WIRING_CONNECTIONS: WiringConnection[] = [
     from: { componentId: 'psu', port: 'Type 5 CPU/PCIe Ports ×2 (Side)' },
     to: { componentId: 'motherboard', port: 'CPU_PWR1 & CPU_PWR2', headerId: 'CPU_PWR1' },
     cableType: '2× Corsair Type 5 EPS 4+4 Pin (650 mm)',
+    boxCableNumber: 'PSU Box #2 of 7 — x2 EPS/ATX12V 8-pin (4+4)',
+    partNumber: '34-000890',
     voltage: '+12V DC',
     criticality: 'critical',
     instructions:
       'Route both EPS cables behind the motherboard tray up to the top-left cutout of the Fractal North. Connect before mounting the top radiator/cooler if possible—tight space!',
-    doNotDo: 'NEVER force a PCIe 6+2 GPU cable into CPU_PWR1/2; pin polarity is reversed.',
+    doNotDo: 'NEVER force a PCIe 6+2 GPU cable (Box #4/#5, e.g. 34-000891) into CPU_PWR1/2; pin polarity is reversed.',
     svgPoints: [
       [818, 502],
       [760, 502],
@@ -778,7 +783,8 @@ export const WIRING_CONNECTIONS: WiringConnection[] = [
     step: 8,
     from: { componentId: 'psu', port: 'Type 5 PCIe/CPU Ports ×2 → 12V-2x6 (Side)' },
     to: { componentId: 'gpu', port: '16-Pin 12V-2x6 (RTX 5070 Ti)' },
-    cableType: 'Corsair Type 5 Native 12V-2x6 (12+4-pin → 2× Type-5 8-pin, 650 mm)',
+    cableType: 'Corsair Type 5 12VHPWR / 12V-2x6 (12+4-pin → 2× Type-5 8-pin, 650 mm)',
+    boxCableNumber: 'PSU Box #3 of 7 — x1 12VHPWR (12+4) pin',
     voltage: '+12V DC (up to 450W/600W)',
     criticality: 'critical',
     instructions:
