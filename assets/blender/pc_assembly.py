@@ -631,30 +631,30 @@ def build_assembly():
             "strandSpacing": 0.034,
         },
         "wire-pata-rear-fan": {
-            # Box #7 PATA (4-pin Molex): top-row 6-pin SATA/PATA port #4 -> far-rear vertical channel -> KENOO 120mm rear exhaust fan
+            # Box #7 PATA (4-pin Molex): top-row 6-pin SATA/PATA port #4 -> outer Z=-1.03 far-rear channel -> top-rear cutout -> KENOO 120mm rear exhaust fan
             "start": {
                 "pos": (-1.43, -1.61, -0.794),
                 "normal": (0, 0, -1),
                 "longAxis": (1, 0, 0),
                 "plug": "Type5_6Pin",
                 "plugLength": 0.130,
-                "leadOut": 0.06,
+                "leadOut": 0.04,
             },
             "end": {
-                "pos": (-2.02, 0.56, -0.18),
-                "normal": (0, 0, -1),
-                "longAxis": (1, 0, 0),
+                "pos": (-2.04, 1.62, -0.24),
+                "normal": (0, 1, 0),
+                "longAxis": (0, 0, 1),
                 "plug": "Molex4",
                 "plugLength": 0.145,
-                "leadOut": 0.06,
+                "leadOut": 0.05,
             },
             "via": [
-                (-1.43, -1.61, -0.91),
-                (-1.78, -1.61, -0.91),  # Outer far-rear edge clears wire-eps1 (X=-1.59, Z=-0.98) & wire-eps2 (X=-1.39, Z=-0.95)
-                (-1.78, 0.56, -0.91),
-                (-2.02, 0.56, -0.58),
+                (-1.43, -1.61, -1.03),  # Steps cleanly past s_lead (Z=-0.964) & clears wire-eps1 (Z=-0.98) & wire-eps2 (Z=-0.95)
+                (-1.82, -1.61, -1.03),
+                (-1.82, 1.92, -1.03),   # Straight up far-rear channel behind motherboard tray
+                (-2.04, 1.92, -0.45),   # Clean pass through top-rear cutout above rear I/O shield
             ],
-            "cornerRadius": 0.11,
+            "cornerRadius": 0.10,
             "strands": 2,
             "strandRadius": 0.012,
             "strandSpacing": 0.026,
