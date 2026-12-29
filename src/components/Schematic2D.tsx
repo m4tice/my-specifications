@@ -807,12 +807,23 @@ export const Schematic2D: React.FC = () => {
                 {/* Clickable Motherboard Headers */}
                 {MOBO_HEADERS.map((hdr) => {
                   const isWarning = hdr.layer === 'warning';
-                  const color =
+                  const isUnused = !hdr.used;
+                  const activeColor =
                     hdr.layer === 'warning' ? '#ef4444' : LAYER_META[hdr.layer].color;
+                  const color = isUnused ? '#64748b' : activeColor;
                   const isSelected = selectedHeaderId === hdr.id;
                   const hx = BOARD_X + hdr.x;
                   const hy = BOARD_Y + hdr.y;
                   const isVertical = hdr.h > hdr.w;
+                  const fontSize = isVertical
+                    ? 7.8
+                    : hdr.h <= 14
+                      ? 6.4
+                      : hdr.w <= 20
+                        ? 6.6
+                        : hdr.w <= 28
+                          ? 7.2
+                          : 8.4;
                   return (
                     <g
                       key={hdr.id}
@@ -825,18 +836,33 @@ export const Schematic2D: React.FC = () => {
                         y={hy}
                         width={hdr.w}
                         height={hdr.h}
-                        rx={4}
-                        fill={isSelected ? color : `${color}28`}
-                        stroke={color}
-                        strokeWidth={isSelected ? 2.4 : 1.4}
+                        rx={3.5}
+                        fill={
+                          isSelected
+                            ? isUnused
+                              ? '#475569'
+                              : color
+                            : isUnused
+                              ? 'rgba(100, 116, 139, 0.14)'
+                              : `${color}28`
+                        }
+                        stroke={isSelected && isWarning ? '#ef4444' : color}
+                        strokeWidth={isSelected ? 2.2 : isUnused ? 1 : 1.5}
                         strokeDasharray={isWarning ? '3 2' : undefined}
+                        opacity={isUnused && !isSelected ? 0.72 : 1}
                       />
                       <text
                         x={hx + hdr.w / 2}
-                        y={hy + hdr.h / 2 + 3.5}
-                        fill={isSelected ? '#ffffff' : 'var(--svg-text)'}
-                        fontSize={8.8}
-                        fontWeight={700}
+                        y={hy + hdr.h / 2 + (fontSize * 0.36)}
+                        fill={
+                          isSelected
+                            ? '#ffffff'
+                            : isUnused
+                              ? 'var(--svg-subtext)'
+                              : 'var(--svg-text)'
+                        }
+                        fontSize={fontSize}
+                        fontWeight={isUnused ? 600 : 700}
                         fontFamily="var(--font-mono)"
                         textAnchor="middle"
                         transform={
