@@ -469,22 +469,22 @@ export const Schematic2D: React.FC = () => {
                   MAG VRM
                 </text>
 
-                {/* EZ Digi-Debug '88' LED Display (top-right above ATX_PWR1) */}
+                {/* EZ Digi-Debug '88' LED Display (POST1 — upper-right below JARGB_V2_3, above ATX_PWR1) */}
                 <rect
-                  x={BOARD_X + 368}
-                  y={BOARD_Y + 50}
-                  width={26}
-                  height={24}
+                  x={BOARD_X + 373}
+                  y={BOARD_Y + 88}
+                  width={24}
+                  height={20}
                   rx={3}
                   fill="#0f172a"
                   stroke="#94a3b8"
                   strokeWidth={1}
                 />
                 <text
-                  x={BOARD_X + 381}
-                  y={BOARD_Y + 66}
+                  x={BOARD_X + 385}
+                  y={BOARD_Y + 102}
                   fill="#f8fafc"
-                  fontSize={11}
+                  fontSize={10.5}
                   fontWeight={700}
                   fontFamily="var(--font-mono)"
                   textAnchor="middle"
