@@ -190,6 +190,11 @@ export const COMPONENTS: Record<ComponentId, HardwareComponent> = {
     keySpecs: [
       { label: 'Socket', value: 'AM5 (LGA1718 — pins are on the motherboard)' },
       { label: 'Architecture', value: 'Granite Ridge (Zen 5) w/ 3D V-Cache' },
+      { label: 'Cores / Threads', value: '8 Cores / 16 Threads (SMT)' },
+      { label: 'Clock Speed', value: '4.7 GHz Base / Up to 5.6 GHz Boost' },
+      { label: 'Cache', value: '104 MB Total (96 MB L3 3D V-Cache + 8 MB L2)' },
+      { label: 'Max Temp (Tjmax)', value: '95°C' },
+      { label: 'Integrated Graphics', value: 'AMD Radeon Graphics (2 CUs, up to 2200 MHz)' },
       { label: 'PCIe', value: 'PCIe 5.0 (28 total / 24 usable lanes)' },
       { label: 'Memory Support', value: 'Dual-Channel DDR5 (EXPO ready)' },
     ],
