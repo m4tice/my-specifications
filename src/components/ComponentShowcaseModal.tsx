@@ -483,6 +483,29 @@ const SHOWCASE_CONFIGS: Record<ComponentId, ShowcaseConfig> = {
       },
     ],
   },
+  'rear-fan': {
+    cameraPos: [2.65, 1.55, 3.25],
+    turntableY: -0.95,
+    turntableRadius: 1.25,
+    callouts: [
+      {
+        id: 'rear-blades',
+        label: '120 MM REAR EXHAUST (TEMP)',
+        detail: 'Reused KENOO MCK 100 Fan (Scaled Aspect Placeholder)',
+        anchor: [0.0, 0.0, 0.12],
+        elbow: [-0.95, 0.65, 0.35],
+        align: 'left',
+      },
+      {
+        id: 'molex-pata',
+        label: '4-PIN MOLEX (PATA) POWER',
+        detail: 'RM750x SHIFT Box #7 PATA (6-Pin Top Row) • Fixed 100% RPM',
+        anchor: [0.55, -0.35, -0.05],
+        elbow: [1.10, -0.58, -0.25],
+        align: 'right',
+      },
+    ],
+  },
 };
 
 /* -------------------------------------------------------------------------- */
@@ -586,6 +609,12 @@ const ShowcaseModel: React.FC<{ componentId: ComponentId; showCasePanels: boolea
         <group>
           <ShowcaseAspect14Fan position={[0, 0.73, 0]} />
           <ShowcaseAspect14Fan position={[0, -0.73, 0]} />
+        </group>
+      );
+    case 'rear-fan':
+      return (
+        <group scale={[1.0, 0.857, 0.857]}>
+          <ShowcaseAspect14Fan position={[0, 0, 0]} />
         </group>
       );
   }

@@ -51,7 +51,7 @@ def reset_scene():
     bpy.context.scene.unit_settings.scale_length = 0.1
 
 
-def append_blend_at(filename, collection_name, three_pos, parent_col):
+def append_blend_at(filename, collection_name, three_pos, parent_col, scale=(1.0, 1.0, 1.0)):
     """Append all objects from a component .blend file and offset them to three_pos."""
     path = os.path.join(BLENDER_DIR, filename)
     if not os.path.exists(path):
@@ -63,12 +63,14 @@ def append_blend_at(filename, collection_name, three_pos, parent_col):
     sub = bpy.data.collections.new(collection_name)
     parent_col.children.link(sub)
     offset = t2b(*three_pos)
+    sx, sy, sz = scale[0], scale[2], scale[1]  # Three.js (X, Y, Z) -> Blender (X, Z, Y) scale axes
     for obj in data_to.objects:
         if obj is None or obj.type in ("LIGHT", "CAMERA"):
             continue
-        # Only translate top-level objects (children inherit parent transform)
+        # Only transform top-level objects (children inherit parent transform)
         if obj.parent is None:
-            obj.location = obj.location + offset
+            obj.scale = (obj.scale.x * sx, obj.scale.y * sy, obj.scale.z * sz)
+            obj.location = Vector((obj.location.x * sx, obj.location.y * sy, obj.location.z * sz)) + offset
         sub.objects.link(obj)
 
 
@@ -146,6 +148,16 @@ def add_plug_geometry(bm, plug_kind, origin, long_axis, normal, mat_map):
         add_box_local(bm, m, 0.0, 0.0, 0.055, 0.138, 0.074, 0.135, 1)
         add_box_local(bm, m, 0.0, 0.0, 0.132, 0.124, 0.064, 0.028, 2)
         add_box_local(bm, m, 0.0, 0.044, 0.062, 0.046, 0.018, 0.098, 3)
+    elif plug_kind == "Type5_6Pin":
+        add_box_local(bm, m, 0.0, 0.0, 0.052, 0.106, 0.074, 0.130, 1)
+        add_box_local(bm, m, 0.0, 0.0, 0.126, 0.094, 0.064, 0.026, 2)
+        add_box_local(bm, m, 0.0, 0.044, 0.058, 0.040, 0.018, 0.092, 3)
+    elif plug_kind == "Molex4":
+        # Chunky 4-pin PATA Molex connector (~21 mm wide) with side pinch tabs
+        add_box_local(bm, m, 0.0, 0.0, 0.060, 0.210, 0.088, 0.145, 1)
+        add_box_local(bm, m, -0.118, 0.0, 0.052, 0.026, 0.058, 0.095, 3)
+        add_box_local(bm, m, 0.118, 0.0, 0.052, 0.026, 0.058, 0.095, 3)
+        add_box_local(bm, m, 0.0, 0.0, 0.140, 0.188, 0.074, 0.030, 2)
     elif plug_kind == "USB3":
         add_box_local(bm, m, 0.0, 0.0, 0.055, 0.246, 0.088, 0.140, 1)
         add_box_local(bm, m, 0.0, 0.0, 0.016, 0.252, 0.092, 0.022, 5)  # USB 3.0 blue collar
@@ -431,6 +443,7 @@ def build_assembly():
     append_blend_at("psu.blend", "PSU_RM750x_SHIFT", (-1.18, -1.82, -0.05), hw_col)
     append_blend_at("fans.blend", "FrontFan_Top", (1.88, 0.98, 0.05), hw_col)
     append_blend_at("fans.blend", "FrontFan_Bot", (1.88, -0.48, 0.05), hw_col)
+    append_blend_at("fans.blend", "RearFan_KENOO_120_Temp", (-2.06, 1.05, 0.30), hw_col, scale=(1.0, 0.857, 0.857))
 
     # 2. Shared cable & plug PBR materials (clearly readable satin charcoal against dark PSU/mobo)
     mat_sleeve = make_pbr_mat("Cable_Braided_Charcoal", (0.045, 0.050, 0.060), metallic=0.10, roughness=0.68)
@@ -616,6 +629,35 @@ def build_assembly():
             "strands": 2,
             "strandRadius": 0.015,
             "strandSpacing": 0.034,
+        },
+        "wire-pata-rear-fan": {
+            # Box #7 PATA (4-pin Molex): top-row 6-pin SATA/PATA port #4 -> far-rear vertical channel -> KENOO 120mm rear exhaust fan
+            "start": {
+                "pos": (-1.43, -1.61, -0.794),
+                "normal": (0, 0, -1),
+                "longAxis": (1, 0, 0),
+                "plug": "Type5_6Pin",
+                "plugLength": 0.130,
+                "leadOut": 0.06,
+            },
+            "end": {
+                "pos": (-2.02, 0.56, -0.18),
+                "normal": (0, 0, -1),
+                "longAxis": (1, 0, 0),
+                "plug": "Molex4",
+                "plugLength": 0.145,
+                "leadOut": 0.06,
+            },
+            "via": [
+                (-1.43, -1.61, -0.91),
+                (-1.78, -1.61, -0.91),  # Outer far-rear edge clears wire-eps1 (X=-1.59, Z=-0.98) & wire-eps2 (X=-1.39, Z=-0.95)
+                (-1.78, 0.56, -0.91),
+                (-2.02, 0.56, -0.58),
+            ],
+            "cornerRadius": 0.11,
+            "strands": 2,
+            "strandRadius": 0.012,
+            "strandSpacing": 0.026,
         },
         "wire-cpu-fan": {
             "start": {

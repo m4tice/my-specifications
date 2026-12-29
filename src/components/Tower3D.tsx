@@ -98,6 +98,7 @@ const NOOP_RAYCAST: THREE.Object3D['raycast'] = () => {};
 interface Aspect14FanModelProps {
   position: [number, number, number];
   rotation?: [number, number, number];
+  scale?: [number, number, number];
   selected?: boolean;
   airflowActive?: boolean;
 }
@@ -105,6 +106,7 @@ interface Aspect14FanModelProps {
 const Aspect14FanModel: React.FC<Aspect14FanModelProps> = ({
   position,
   rotation = [0, 0, 0],
+  scale = [1, 1, 1],
   selected = false,
   airflowActive = false,
 }) => {
@@ -118,13 +120,13 @@ const Aspect14FanModel: React.FC<Aspect14FanModelProps> = ({
     const targetSpeed = airflowActive ? 2.1 : 1.0;
     speedRef.current += (targetSpeed - speedRef.current) * Math.min(1, dt * 4);
     if (rotor) {
-      // Blades pitched to scoop cool air from +X (front walnut mesh) into -X (case interior) on +X rotation
+      // Blades pitched to push air +X -> -X (front intake OR rear exhaust) on +X rotation
       rotor.rotation.x += dt * speedRef.current;
     }
   });
 
   return (
-    <group position={position} rotation={rotation}>
+    <group position={position} rotation={rotation} scale={scale}>
       <primitive object={cloned} />
       {selected && (
         <mesh raycast={NOOP_RAYCAST}>
@@ -552,6 +554,33 @@ const TowerScene: React.FC<TowerSceneProps> = ({
         {showLabels && (
           <Html position={[0.1, 1.62, 0]} center distanceFactor={11}>
             <div className="scene-tag tone-cool">2× Aspect 14</div>
+          </Html>
+        )}
+      </group>
+
+      {/* TEMPORARY KENOO 120MM REAR EXHAUST FAN (Scaled 120mm Aspect 14 placeholder, Molex PATA powered) */}
+      <group
+        position={[-2.06 - e * 1.4, 1.05, 0.30]}
+        onClick={(ev) => {
+          ev.stopPropagation();
+          onSelect('rear-fan');
+        }}
+        onDoubleClick={(ev) => {
+          ev.stopPropagation();
+          onInspect('rear-fan');
+        }}
+      >
+        <Suspense fallback={null}>
+          <Aspect14FanModel
+            position={[0, 0, 0]}
+            scale={[1.0, 0.857, 0.857]}
+            selected={isPartSelected('rear-fan')}
+            airflowActive={showAirflow}
+          />
+        </Suspense>
+        {showLabels && (
+          <Html position={[-0.15, 0.84, 0]} center distanceFactor={11}>
+            <div className="scene-tag tone-warm">KENOO 120mm Exhaust (Temp)</div>
           </Html>
         )}
       </group>
@@ -992,7 +1021,7 @@ export const Tower3D: React.FC<Tower3DProps> = ({ theme }) => {
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <span className="dot" style={{ backgroundColor: '#ef4444' }} /> Hot Exhaust
               </span>
-              <span style={{ opacity: 0.65 }}>| Positive Pressure (8 Active Fans)</span>
+              <span style={{ opacity: 0.65 }}>| Positive Pressure (9 Active Fans)</span>
             </div>
           )}
           <button
