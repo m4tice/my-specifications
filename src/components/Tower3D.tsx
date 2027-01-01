@@ -145,7 +145,7 @@ interface MotherboardModelProps {
 }
 
 const MotherboardModel: React.FC<MotherboardModelProps> = ({ selected }) => {
-  const { scene } = useGLTF('./models/motherboard.glb');
+  const { scene } = useGLTF('./models/motherboard.glb?v=2');
   const cloned = useMemo(() => scene.clone(true), [scene]);
 
   return (
@@ -161,7 +161,7 @@ const MotherboardModel: React.FC<MotherboardModelProps> = ({ selected }) => {
   );
 };
 
-useGLTF.preload('./models/motherboard.glb');
+useGLTF.preload('./models/motherboard.glb?v=2');
 
 interface PsuModelProps {
   selected: boolean;
