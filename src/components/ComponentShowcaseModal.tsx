@@ -541,7 +541,7 @@ const ShowcaseModel: React.FC<{ componentId: ComponentId; showCasePanels: boolea
 }) => {
   switch (componentId) {
     case 'motherboard':
-      return <GltfAsset url="./models/motherboard.glb" />;
+      return <GltfAsset url="./models/motherboard.glb?v=2" />;
     case 'gpu':
       return       <GltfAsset url="./models/gpu.glb?v=2" />;
     case 'psu':

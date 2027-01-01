@@ -569,40 +569,9 @@ def build_assembly():
             "strandSpacing": 0.028,
         },
         "wire-eps2": {
-            # Rear-middle horizontal 8-pin (#3) -> straight UP parallel rear trunk -> top-left CPU_PWR2
+            # Rear-middle horizontal 8-pin (#3) -> straight UP parallel rear trunk -> top-left CPU_PWR2 (left socket on MS-7E59 VER 2.2)
             "start": {
                 "pos": (-1.39, -1.87, -0.794),
-                "normal": (0, 0, -1),
-                "longAxis": (1, 0, 0),
-                "plug": "Type5_8Pin",
-                "plugLength": 0.135,
-                "leadOut": 0.08,
-            },
-            "end": {
-                "pos": (-0.85, 1.81, -0.535),
-                "normal": (0, 0, 1),
-                "longAxis": (1, 0, 0),
-                "plug": "EPS8",
-                "plugLength": 0.135,
-                "leadOut": 0.08,
-            },
-            "via": [
-                (-1.39, -1.87, -0.95),
-                (-1.39, 1.98, -0.95),   # Parallel vertical rear trunk (clears wire-eps1 at X=-1.59, Z=-0.98)
-                (-0.85, 1.98, -0.95),   # Top-left CPU cutout -> CPU_PWR2
-                (-0.85, 1.98, -0.38),
-            ],
-            "cornerRadius": 0.13,
-            "comb": "Comb_8Pin",
-            "combPositions": [0.90],
-            "strands": 2,
-            "strandRadius": 0.015,
-            "strandSpacing": 0.034,
-        },
-        "wire-eps1": {
-            # Far-rear horizontal 8-pin (#4) -> straight UP far-rear vertical trunk -> top-left CPU_PWR1 (ZERO crossing!)
-            "start": {
-                "pos": (-1.59, -1.87, -0.794),
                 "normal": (0, 0, -1),
                 "longAxis": (1, 0, 0),
                 "plug": "Type5_8Pin",
@@ -618,10 +587,41 @@ def build_assembly():
                 "leadOut": 0.08,
             },
             "via": [
+                (-1.39, -1.87, -0.95),
+                (-1.39, 1.98, -0.95),   # Parallel vertical rear trunk (clears wire-eps1 at X=-1.59, Z=-0.98)
+                (-1.06, 1.98, -0.95),   # Top-left CPU cutout -> CPU_PWR2 (left)
+                (-1.06, 1.98, -0.38),
+            ],
+            "cornerRadius": 0.13,
+            "comb": "Comb_8Pin",
+            "combPositions": [0.90],
+            "strands": 2,
+            "strandRadius": 0.015,
+            "strandSpacing": 0.034,
+        },
+        "wire-eps1": {
+            # Far-rear horizontal 8-pin (#4) -> straight UP far-rear vertical trunk -> top-left CPU_PWR1 (right socket on MS-7E59 VER 2.2)
+            "start": {
+                "pos": (-1.59, -1.87, -0.794),
+                "normal": (0, 0, -1),
+                "longAxis": (1, 0, 0),
+                "plug": "Type5_8Pin",
+                "plugLength": 0.135,
+                "leadOut": 0.08,
+            },
+            "end": {
+                "pos": (-0.85, 1.81, -0.535),
+                "normal": (0, 0, 1),
+                "longAxis": (1, 0, 0),
+                "plug": "EPS8",
+                "plugLength": 0.135,
+                "leadOut": 0.08,
+            },
+            "via": [
                 (-1.59, -1.87, -0.98),
-                (-1.59, 2.04, -0.98),   # Straight vertical rear trunk!
-                (-1.06, 2.04, -0.98),   # Top-left CPU cutout -> CPU_PWR1
-                (-1.06, 2.04, -0.38),
+                (-1.59, 2.04, -0.98),   # Straight vertical rear trunk (clears wire-eps2 on Z=-0.95, Y=1.98)
+                (-0.85, 2.04, -0.98),   # Top-left CPU cutout -> CPU_PWR1 (right)
+                (-0.85, 2.04, -0.38),
             ],
             "cornerRadius": 0.14,
             "comb": "Comb_8Pin",
@@ -684,6 +684,7 @@ def build_assembly():
             "strandRadius": 0.012,
         },
         "wire-cpu-argb": {
+            # Cooler 5V ARGB daisy-chain -> JARGB_V2_3 on upper-right edge (vertical header above POST1)
             "start": {
                 "pos": (0.08, 1.45, -0.15),
                 "normal": (0, 0, -1),
@@ -692,22 +693,23 @@ def build_assembly():
                 "leadOut": 0.06,
             },
             "end": {
-                "pos": (0.53, 1.82, -0.58),
+                "pos": (0.76, 1.46, -0.58),
                 "normal": (0, 0, 1),
-                "longAxis": (1, 0, 0),
+                "longAxis": (0, 1, 0),
                 "plug": "ARGB3",
                 "plugLength": 0.115,
                 "leadOut": 0.06,
             },
             "via": [
-                (0.08, 1.82, -0.34),
-                (0.53, 1.82, -0.34),
+                (0.08, 1.46, -0.34),
+                (0.76, 1.46, -0.34),
             ],
             "cornerRadius": 0.09,
             "strands": 1,
             "strandRadius": 0.012,
         },
         "wire-front-fans": {
+            # Front fans daisy-chain -> SYS_FAN1 on top-right edge (mx = 0.94 -> world X = 0.56)
             "start": {
                 "pos": (1.74, 0.96, -0.55),
                 "normal": (-1, 0, 0),
@@ -716,7 +718,7 @@ def build_assembly():
                 "leadOut": 0.06,
             },
             "end": {
-                "pos": (0.66, 1.82, -0.58),
+                "pos": (0.56, 1.82, -0.58),
                 "normal": (0, 0, 1),
                 "longAxis": (1, 0, 0),
                 "plug": "PWM4",
@@ -726,8 +728,8 @@ def build_assembly():
             "via": [
                 (1.52, 0.96, -0.88),
                 (1.52, 2.00, -0.88),
-                (0.66, 2.00, -0.88),
-                (0.66, 2.00, -0.40),
+                (0.56, 2.00, -0.88),
+                (0.56, 2.00, -0.40),
             ],
             "cornerRadius": 0.11,
             "strands": 1,
@@ -788,7 +790,7 @@ def build_assembly():
             "strandRadius": 0.020,
         },
         "wire-jfp1": {
-            # Top-front I/O -> Velcro trunk -> bottom-right cutout -> JFP1
+            # Top-front I/O -> Velcro trunk -> bottom-right cutout -> JFP1 (far bottom-right corner: mx=1.07 -> world X=0.69)
             "start": {
                 "pos": (1.60, 2.10, -0.66),
                 "normal": (0, -1, 0),
@@ -797,7 +799,7 @@ def build_assembly():
                 "leadOut": 0.08,
             },
             "end": {
-                "pos": (0.62, -1.10, -0.58),
+                "pos": (0.69, -1.10, -0.58),
                 "normal": (0, 0, 1),
                 "longAxis": (1, 0, 0),
                 "plug": "FPanel",
@@ -807,15 +809,15 @@ def build_assembly():
             "via": [
                 (1.40, 1.90, -0.90),
                 (1.40, -1.32, -0.90),
-                (0.62, -1.32, -0.90),
-                (0.62, -1.32, -0.40),
+                (0.69, -1.32, -0.90),
+                (0.69, -1.32, -0.40),
             ],
             "cornerRadius": 0.10,
             "strands": 1,
             "strandRadius": 0.012,
         },
         "wire-jaud1": {
-            # Top-front I/O -> Velcro trunk -> horizontal lower rear trunk -> bottom-left JAUD1
+            # Top-front I/O -> Velcro trunk -> horizontal lower rear trunk -> bottom-left JAUD1 (mx=-1.04 -> world X=-1.42)
             "start": {
                 "pos": (1.60, 2.10, -0.76),
                 "normal": (0, -1, 0),
@@ -824,7 +826,7 @@ def build_assembly():
                 "leadOut": 0.08,
             },
             "end": {
-                "pos": (-1.40, -1.10, -0.58),
+                "pos": (-1.42, -1.10, -0.58),
                 "normal": (0, 0, 1),
                 "longAxis": (1, 0, 0),
                 "plug": "FPanel",
@@ -834,8 +836,8 @@ def build_assembly():
             "via": [
                 (1.36, 1.90, -0.92),
                 (1.36, -1.42, -0.92),
-                (-1.40, -1.42, -0.92),
-                (-1.40, -1.32, -0.40),
+                (-1.42, -1.42, -0.92),
+                (-1.42, -1.32, -0.40),
             ],
             "cornerRadius": 0.10,
             "strands": 1,

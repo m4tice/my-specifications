@@ -723,20 +723,36 @@ def add_power_socket(
         add_box_front(col, f"{prefix}_Latch", 0.020, h * 0.24, depth * 0.85, x + w / 2.0 + 0.010, z, hmat)
 
 
-def add_fan_header(col, name: str, x: float, z: float, mats, base_mat=None, tab_side: str = "top"):
-    """Build a realistic 4-pin PWM fan header: plastic base + rear keying tab + 4 vertical metal pins."""
+def add_fan_header(
+    col,
+    name: str,
+    x: float,
+    z: float,
+    mats,
+    base_mat=None,
+    tab_side: str = "top",
+    vertical: bool = False,
+):
+    """Build a realistic 4-pin PWM fan header: plastic base + keying tab + 4 metal pins."""
     bmat = base_mat or mats["plastic_black"]
     pitch = 0.0254
-    w = 4 * pitch + 0.016
-    h = 0.036
+    span = 4 * pitch + 0.016
+    thick = 0.036
     base_d = 0.026
-    add_box_front(col, f"{name}_Base", w, h, base_d, x, z, bmat, bevel=0.002)
-    # Keying guide tab (offset to span pins 1-3, authentic 4-pin PWM keying)
-    tab_z = z + (h / 2.0 - 0.005) if tab_side == "top" else z - (h / 2.0 - 0.005)
-    add_box_front(col, f"{name}_KeyTab", 3 * pitch + 0.008, 0.011, 0.078, x - pitch * 0.5, tab_z, bmat, y_offset=base_d)
-    for i in range(4):
-        px = x + (i - 1.5) * pitch
-        add_box_front(col, f"{name}_Pin_{i}", 0.007, 0.007, 0.068, px, z, mats["chrome"], y_offset=base_d)
+    if not vertical:
+        add_box_front(col, f"{name}_Base", span, thick, base_d, x, z, bmat, bevel=0.002)
+        tab_z = z + (thick / 2.0 - 0.005) if tab_side == "top" else z - (thick / 2.0 - 0.005)
+        add_box_front(col, f"{name}_KeyTab", 3 * pitch + 0.008, 0.011, 0.078, x - pitch * 0.5, tab_z, bmat, y_offset=base_d)
+        for i in range(4):
+            px = x + (i - 1.5) * pitch
+            add_box_front(col, f"{name}_Pin_{i}", 0.007, 0.007, 0.068, px, z, mats["chrome"], y_offset=base_d)
+    else:
+        add_box_front(col, f"{name}_Base", thick, span, base_d, x, z, bmat, bevel=0.002)
+        tab_x = x - (thick / 2.0 - 0.005) if tab_side == "left" else x + (thick / 2.0 - 0.005)
+        add_box_front(col, f"{name}_KeyTab", 0.011, 3 * pitch + 0.008, 0.078, tab_x, z + pitch * 0.5, bmat, y_offset=base_d)
+        for i in range(4):
+            pz = z + (i - 1.5) * pitch
+            add_box_front(col, f"{name}_Pin_{i}", 0.007, 0.007, 0.068, x, pz, mats["chrome"], y_offset=base_d)
 
 
 def add_pin_header(
@@ -841,19 +857,22 @@ def add_right_angle_usb3(col, name: str, x: float, z: float, mats):
 
 
 def build_headers_and_connectors(col, mats):
-    # === 1. TOP EDGE (Left -> Right) ===
-    # Dual 8-pin EPS12V CPU_PWR1 & CPU_PWR2 (hollow pin cavities + top retention clips)
-    add_power_socket(col, "CPU_PWR1", 4, 2, -0.68, 1.45, 0.125, mats, latch_side="top")
-    add_power_socket(col, "CPU_PWR2", 4, 2, -0.47, 1.45, 0.125, mats, latch_side="top")
+    # === 1. TOP EDGE (Left -> Right, exact MS-7E59 VER 2.2 order) ===
+    # Dual 8-pin EPS12V: CPU_PWR2 (left) & CPU_PWR1 (right)
+    add_power_socket(col, "CPU_PWR2", 4, 2, -0.68, 1.45, 0.125, mats, latch_side="top")
+    add_power_socket(col, "CPU_PWR1", 4, 2, -0.47, 1.45, 0.125, mats, latch_side="top")
 
-    # CPU_FAN1 (black), PUMP_SYS1 (black per official photo), JARGB_V2_3 (3-pin white), SYS_FAN1 (black)
+    # CPU_FAN1, PUMP_SYS1, SYS_FAN1 (top-right edge; JARGB_V2_3 sits on right edge)
     add_fan_header(col, "CPU_FAN1", 0.62, 1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
-    add_fan_header(col, "PUMP_SYS1", 0.77, 1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
-    add_pin_header(col, "JARGB_V2_3_5V", 4, 1, 0.91, 1.46, mats, base_mat=mats["plastic_white"], missing_cells=((2, 0),))
-    add_fan_header(col, "SYS_FAN1", 1.04, 1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
+    add_fan_header(col, "PUMP_SYS1", 0.78, 1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
+    add_fan_header(col, "SYS_FAN1", 0.94, 1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
 
-    # === 2. RIGHT EDGE (Top -> Bottom) ===
-    # EZ Digi-Debug 2-digit 7-segment display ('88') + 4 tiny EZ Debug SMD LEDs (CPU, DRAM, VGA, BOOT)
+    # === 2. RIGHT EDGE (Top -> Bottom, exact MS-7E59 VER 2.2 order) ===
+    # SYS_FAN6 (vertical 4-pin PWM) & JARGB_V2_3 (vertical 3-pin 5V ARGB white) above POST1
+    add_fan_header(col, "SYS_FAN6", 1.14, 1.28, mats, base_mat=mats["plastic_black"], tab_side="left", vertical=True)
+    add_pin_header(col, "JARGB_V2_3_5V", 1, 4, 1.14, 1.10, mats, base_mat=mats["plastic_white"], missing_cells=((0, 1),))
+
+    # EZ Digi-Debug 2-digit 7-segment display ('88' / POST1) + 4 tiny EZ Debug SMD LEDs (CPU, DRAM, VGA, BOOT)
     add_box_front(col, "EZ_DigiDebug_Body", 0.165, 0.120, 0.065, 1.08, 0.88, mats["debug_bg"], bevel=0.004)
     add_text_front(col, "EZ_DigiDebug_Digits", "88", 1.08, 0.88, 0.078, mats["debug_seg"], y_offset=0.066, extrude=0.002)
     for idx, tag in enumerate(["CPU", "DRAM", "VGA", "BOOT"]):
@@ -876,37 +895,44 @@ def build_headers_and_connectors(col, mats):
     add_right_angle_sata_pair(col, "SATA_1_2", 1.15, -0.45, mats)
     add_right_angle_sata_pair(col, "SATA_3_4", 1.15, -0.69, mats)
 
-    # JUSB3 & JUSB4 (Right-angled 19-pin USB 5Gbps shrouded headers facing right, clear of bottom-right JFP2)
+    # JUSB3 & JUSB4 (Right-angled 19-pin USB 5Gbps shrouded headers facing right)
     add_right_angle_usb3(col, "JUSB3_USB3", 1.15, -0.96, mats)
     add_right_angle_usb3(col, "JUSB4_USB3", 1.15, -1.24, mats)
 
-    # === 3. BOTTOM EDGE (Exact Left -> Right Pin Header Sequence) ===
+    # === 3. BOTTOM EDGE — UPPER MICRO-ROW (sits right above main bottom row on MS-7E59 VER 2.2) ===
+    # JCI1 (above JDP1), JFP2 (above SYS_FAN5), JBAT1 (above JARGB_V2_2)
+    add_pin_header(col, "JCI1", 2, 1, -0.60, -1.395, mats, base_mat=mats["plastic_black"])
+    add_pin_header(col, "JFP2_Speaker", 4, 1, 0.64, -1.36, mats, base_mat=mats["plastic_black"])
+    add_pin_header(col, "JBAT1", 2, 1, 0.78, -1.36, mats, base_mat=mats["plastic_black"])
+
+    # === 4. BOTTOM EDGE — MAIN ROW (Exact MS-7E59 VER 2.2 Left -> Right Sequence) ===
     # 1. JAUD1 (9-pin 2x5, pin 8 missing — unshrouded)
-    add_pin_header(col, "JAUD1", 5, 2, -1.02, -1.46, mats, base_mat=mats["plastic_black"], missing_cells=((3, 1),))
+    add_pin_header(col, "JAUD1", 5, 2, -1.04, -1.46, mats, base_mat=mats["plastic_black"], missing_cells=((3, 1),))
     # 2. JRGB1 (12V 4-pin white)
-    add_pin_header(col, "JRGB1_12V", 4, 1, -0.85, -1.46, mats, base_mat=mats["plastic_white"])
+    add_pin_header(col, "JRGB1_12V", 4, 1, -0.88, -1.46, mats, base_mat=mats["plastic_white"])
     # 3. JARGB_V2_1 (5V 3-pin white, pin 3 missing)
-    add_pin_header(col, "JARGB_V2_1_5V", 4, 1, -0.70, -1.46, mats, base_mat=mats["plastic_white"], missing_cells=((2, 0),))
-    # 4. JCI1 (2-pin chassis intrusion)
-    add_pin_header(col, "JCI1", 2, 1, -0.58, -1.46, mats, base_mat=mats["plastic_black"])
+    add_pin_header(col, "JARGB_V2_1_5V", 4, 1, -0.74, -1.46, mats, base_mat=mats["plastic_white"], missing_cells=((2, 0),))
+    # 4. JDP1 (4-pin MSI debug/factory header, directly below JCI1)
+    add_pin_header(col, "JDP1", 4, 1, -0.60, -1.46, mats, base_mat=mats["plastic_black"])
     # 5. SYS_FAN2 (4-pin PWM)
     add_fan_header(col, "SYS_FAN2", -0.45, -1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
-    # 6. PCIE_PWR1 (Light-gray 8-pin supplemental PCIe power with bottom latch!)
-    add_power_socket(col, "PCIE_PWR1", 4, 2, -0.24, -1.45, 0.125, mats, housing_mat=mats["pcie_pwr_grey"], latch_side="bottom")
-    # 7. JUSB1 & JUSB2 (Dual 9-pin shrouded USB 2.0 headers, pin 9 missing)
-    add_pin_header(col, "JUSB1_USB2", 5, 2, 0.04, -1.46, mats, base_mat=mats["plastic_black"], missing_cells=((4, 0),), shrouded=True, notch_side="bottom")
+    # 6. PCIE_PWR1 (Light-gray 8-pin supplemental PCIe power with bottom latch)
+    add_power_socket(col, "PCIE_PWR1", 4, 2, -0.26, -1.45, 0.125, mats, housing_mat=mats["pcie_pwr_grey"], latch_side="bottom")
+    # 7. JDD1 (2-pin factory diagnostic header, right of PCIE_PWR1)
+    add_pin_header(col, "JDD1", 2, 1, -0.11, -1.46, mats, base_mat=mats["plastic_black"])
+    # 8. JUSB1 & JUSB2 (Dual 9-pin shrouded USB 2.0 headers, pin 9 missing)
+    add_pin_header(col, "JUSB1_USB2", 5, 2, 0.05, -1.46, mats, base_mat=mats["plastic_black"], missing_cells=((4, 0),), shrouded=True, notch_side="bottom")
     add_pin_header(col, "JUSB2_USB2", 5, 2, 0.22, -1.46, mats, base_mat=mats["plastic_black"], missing_cells=((4, 0),), shrouded=True, notch_side="bottom")
-    # 8. SYS_FAN3, SYS_FAN4, SYS_FAN5 (Three 4-pin PWM fan headers)
-    add_fan_header(col, "SYS_FAN3", 0.39, -1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
-    add_fan_header(col, "SYS_FAN4", 0.52, -1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
-    add_fan_header(col, "SYS_FAN5", 0.65, -1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
-    # 9. JARGB_V2_2 (5V 3-pin white, pin 3 missing)
+    # 9. SYS_FAN3, SYS_FAN4, SYS_FAN5 (Three 4-pin PWM fan headers)
+    add_fan_header(col, "SYS_FAN3", 0.38, -1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
+    add_fan_header(col, "SYS_FAN4", 0.51, -1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
+    add_fan_header(col, "SYS_FAN5", 0.64, -1.46, mats, base_mat=mats["plastic_black"], tab_side="top")
+    # 10. JARGB_V2_2 (5V 3-pin white, pin 3 missing, below JBAT1)
     add_pin_header(col, "JARGB_V2_2_5V", 4, 1, 0.78, -1.46, mats, base_mat=mats["plastic_white"], missing_cells=((2, 0),))
-    # 10. JOC_FS1 & JBAT1 (2-pin jumpers)
-    add_pin_header(col, "JOC_FS1_JBAT1", 2, 2, 0.88, -1.46, mats, base_mat=mats["plastic_black"])
-    # 11. JFP1 (9-pin front panel) & JFP2 (4-pin buzzer)
-    add_pin_header(col, "JFP1_FrontPanel", 5, 2, 1.00, -1.46, mats, base_mat=mats["plastic_black"], missing_cells=((4, 1),))
-    add_pin_header(col, "JFP2_Speaker", 4, 1, 1.13, -1.46, mats, base_mat=mats["plastic_black"])
+    # 11. JOCFS1 (2-pin OC safe boot jumper, left of JFP1)
+    add_pin_header(col, "JOCFS1", 2, 1, 0.91, -1.46, mats, base_mat=mats["plastic_black"])
+    # 12. JFP1 (9-pin front panel header at far bottom-right corner)
+    add_pin_header(col, "JFP1_FrontPanel", 5, 2, 1.07, -1.46, mats, base_mat=mats["plastic_black"], missing_cells=((4, 1),))
 
 
 def setup_studio_preview():
